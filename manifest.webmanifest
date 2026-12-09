@@ -1,0 +1,1 @@
+{"name": "Glow Studio · Espace client", "short_name": "Glow Studio", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#070b16", "theme_color": "#070b16", "lang": "fr", "icons": [{"src": "/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
