@@ -344,6 +344,18 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .bchk{display:flex;gap:10px;align-items:center;border:1px solid var(--bord2);border-radius:12px;padding:10px 12px;cursor:pointer}
 .bchk input{width:20px;height:20px;flex:none;box-shadow:none}
 .bchk b{display:block;font-size:14px}.bchk small{color:var(--doux);font-size:12px}
+/* Cartes clients (admin) */
+.ccarte{background:var(--carte);border:1px solid var(--bord2);border-radius:20px;padding:14px;margin-bottom:12px}
+.cc-h{display:flex;align-items:center;gap:12px}.cc-h .c{flex:1;min-width:0}.cc-h .c b{display:block;font-size:15.5px}.cc-h .m{color:var(--doux);font-size:13px}
+.pastille{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--doux);white-space:nowrap}
+.pastille i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pastille.on{color:#34d399;background:rgba(52,211,153,.12)}.pastille.on i{box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.pastille.jam{color:#fbbf24;background:rgba(251,191,36,.12)}
+.cc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cc-g div{background:rgba(255,255,255,.03);border:1px solid var(--bord2);border-radius:12px;padding:9px 10px}
+.cc-g span{display:block;font-size:11.5px;color:var(--doux)}.cc-g b{display:block;font-size:15px;margin-top:2px}.cc-g small{display:block;font-size:11px;color:var(--doux2);margin-top:1px}
+.cc-al{margin:10px 0 0;font-size:13px}
+.cc-b{margin-top:12px}
 </style>
 </head>
 <body>
@@ -903,7 +915,7 @@ function rContact(){var c=S.client;
 
 /* ---------- Appli installable ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register(CFG.base+'sw.js').catch(function(){});
-setInterval(function(){if(S.client&&!S.ouvert&&!document.hidden)rendre()},60000);
+setInterval(function(){if(S.client&&!S.ouvert&&!document.hidden)rendre();if(S.client&&!S.admin&&!document.hidden)sb.rpc('marquer_vu').then(function(){})},60000);
 demarrer().catch(function(e){console.error(e);ecranCnx('login')});
 </script>
 <script>/* ---------- Page admin (Soren) : clients, invitations, étapes, livrables, pubs, réponses ---------- */
@@ -916,25 +928,32 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant'),sb.from('profils').select('client_id,vu_le').eq('role','client')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne'),sb.from('profils').select('client_id,vu_le').eq('role','client')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
-   s.tot++;if(D(l.recu_le)>=sem)s.sem++;if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
+   s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
   (r[2].data||[]).forEach(function(p){var s=A.stats[p.client_id]=A.stats[p.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};if(p.vu_le&&(!s.vu||D(p.vu_le)>D(s.vu)))s.vu=p.vu_le;s.compte=true});
   liste()}
 
  function liste(){
   $('app').innerHTML='<header class="haut"><div class="w adm"><span class="marque"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg>ADMIN</span><button class="btn petit" onclick="ADMIN.nouveau()">'+svg('plus')+'Client</button></div></header>'+
   '<main class="w"><div class="titre" style="margin-top:22px"><h2>Vos clients</h2><span class="doux pt">'+A.clients.length+' espace'+(A.clients.length>1?'s':'')+'</span></div>'+
-  (A.clients.length?'<div class="liste">'+A.clients.filter(function(c){return c.actif!==false}).map(ligneC).join('')+'</div>'+
-   (A.clients.some(function(c){return c.actif===false})?'<p class="etiq">Archivés</p><div class="liste" style="opacity:.6">'+A.clients.filter(function(c){return c.actif===false}).map(ligneC).join('')+'</div>':'')
+  (A.clients.length?'<div style="margin-top:12px">'+A.clients.filter(function(c){return c.actif!==false}).map(ligneC).join('')+'</div>'+
+   (A.clients.some(function(c){return c.actif===false})?'<p class="etiq">Archivés</p><div style="opacity:.6">'+A.clients.filter(function(c){return c.actif===false}).map(ligneC).join('')+'</div>':'')
    :'<div class="vide"><b>Aucun client</b>Cliquez sur « Client ».</div>')+
   '<p class="etiq">Pour tous les clients</p><div class="liste"><button class="action" onclick="ADMIN.formation()">'+ico('play','v')+'<span class="tx"><b>Formation</b><span>Les vidéos que voient tous vos clients</span></span>'+CHEV+'</button></div>'+
   '<button class="deco" onclick="sortir()">Se déconnecter</button></main>'}
- function ligneC(c){var s=A.stats[c.id]||{};
-   return '<div class="lead" role="button" onclick="ADMIN.fiche(\''+c.id+'\')">'+avatar(c.entreprise)+'<span class="c"><b>'+h(c.entreprise)+'</b><span class="m">'+
-    (s.sem||0)+' contact'+((s.sem||0)>1?'s':'')+' cette semaine · '+(s.rdv||0)+' RDV · '+(s.ventes||0)+' vente'+((s.ventes||0)>1?'s':'')+(s.ca?' ('+euros(s.ca)+')':'')+'</span>'+
-    '<span class="m">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b> · ':'')+(s.compte?(s.vu?'Vu '+minus(quand(s.vu)):'Compte créé, jamais connecté'):'Pas encore invité')+(c.sheet_id?'':' · <span style="color:var(--rouge)">Sheet non relié</span>')+'</span></span>'+CHEV+'</div>'}
+ function depuis(d){var j=Math.floor((Date.now()-d)/864e5);return j<1?'Aujourd’hui':j<2?'Hier':j<60?'Il y a '+j+' jours':'Il y a '+Math.round(j/30)+' mois'}
+ function ligneC(c){var s=A.stats[c.id]||{},vu=s.vu?D(s.vu):0,enLigne=vu&&Date.now()-vu<3*6e4,nc=Object.keys(s.camp||{}).length;
+  var etat=enLigne?['En ligne','on']:s.vu?['Hors ligne','off']:s.compte?['Jamais connecté','jam']:['Pas encore invité','off'];
+  var cree=D(c.cree_le);
+  return '<div class="ccarte"><div class="cc-h">'+avatar(c.entreprise)+'<span class="c"><b>'+h(c.entreprise)+'</b><span class="m">'+h(c.contact||'')+'</span></span><span class="pastille '+etat[1]+'"><i></i>'+etat[0]+'</span></div>'+
+   '<div class="cc-g"><div><span>Dernière connexion</span><b>'+(s.vu?(enLigne?'Maintenant':quand(s.vu)):'Jamais')+'</b></div>'+
+   '<div><span>Espace créé</span><b>'+depuis(cree)+'</b><small>'+cree.toLocaleDateString('fr-FR')+'</small></div>'+
+   '<div><span>Campagnes actives</span><b>'+nc+'</b><small>avec un lead cette semaine</small></div>'+
+   '<div><span>Contacts cette semaine</span><b>'+(s.sem||0)+'</b><small>'+(s.rdv||0)+' RDV · '+(s.ventes||0)+' vente'+((s.ventes||0)>1?'s':'')+(s.ca?' ('+euros(s.ca)+')':'')+'</small></div></div>'+
+   ((s.acc||!c.sheet_id)?'<p class="cc-al">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b>':'')+(s.acc&&!c.sheet_id?' · ':'')+(c.sheet_id?'':'<span style="color:var(--rouge)">Sheet non relié</span>')+'</p>':'')+
+   '<div class="deux cc-b"><button class="btn l petit" onclick="ADMIN.fiche(\''+c.id+'\')">Détail client</button><a class="btn petit" href="'+CFG.base+h(c.slug)+'/">'+svg('play')+'Vue client</a></div></div>'}
 
  function champ(id,lab,val,type,aide){return '<label class="ch">'+lab+'</label>'+(type==='area'?'<textarea id="'+id+'">'+h(val||'')+'</textarea>':'<input id="'+id+'" type="'+(type||'text')+'" value="'+h(val||'')+'">')+(aide?'<p class="doux pt" style="margin-top:4px">'+aide+'</p>':'')}
 
@@ -961,7 +980,7 @@ window.ADMIN=(function(){
    sb.from('onboarding').select('*').eq('client_id',id).maybeSingle(),sb.from('fichiers').select('*').eq('client_id',id).order('cree_le',{ascending:false})]);
   var liv=r[0].data||[],pubs=r[1].data||[],onb=r[2].data,fic=r[3].data||[],e=c.etapes||{},s=A.stats[id]||{};
   var lab={a_valider:['À valider','s-a_rappeler'],validee:['Validée','s-devis_accepte'],a_modifier:['Modifs demandées','s-devis_refuse']};
-  var acces=s.compte?(s.vu?'Connecté '+minus(quand(s.vu)):'Accès envoyés, jamais connecté'):'Accès pas encore envoyés';
+  var acces=s.compte?(s.vu?'Connecté '+quand(s.vu):'Accès envoyés, jamais connecté'):'Accès pas encore envoyés';
   ouvrirF('<div class="fh">'+avatar(c.entreprise)+'<div style="min-width:0"><h2>'+h(c.entreprise)+'</h2><span class="doux pt">'+h(acces)+'</span></div><button class="x" onclick="fermer()">×</button></div>'+
   (c.actif===false?'<div class="aide">Client archivé : le robot ne lit plus son Sheet. Son espace reste accessible.</div>':'')+
   carte('Son espace',
