@@ -235,6 +235,8 @@ function aller(slug){history.replaceState(null,'',CFG.base+(slug?slug+'/':''))}
 
 /* ---------- Connexion ---------- */
 var FLUX=(location.hash.match(/type=(invite|recovery|signup|magiclink)/)||[])[1]||'';
+var ERR_LIEN=/error_code=otp_expired|error=access_denied/.test(location.hash+location.search);
+if(ERR_LIEN)history.replaceState(null,'',location.pathname);
 function ecranCnx(mode,msg){
  var titre={login:'Connexion',oubli:'Mot de passe oublié',nouveau:'Choisissez votre mot de passe'}[mode];
  var corps='';
@@ -264,7 +266,7 @@ sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){FLUX='recove
 
 async function demarrer(){
  var s=(await sb.auth.getSession()).data.session;
- if(!s)return ecranCnx('login');
+ if(!s){if(ERR_LIEN){ERR_LIEN=false;return ecranCnx('oubli','Ce lien a expiré ou a déjà servi. Entrez votre e-mail : vous recevez un nouveau lien tout de suite.')}return ecranCnx('login')}
  if(FLUX==='invite'||FLUX==='recovery'){history.replaceState(null,'',location.pathname);return ecranCnx('nouveau')}
  var p=await sb.from('profils').select('*').eq('id',s.user.id).maybeSingle();
  if(!p.data){$('app').innerHTML='<div class="cnx"><div class="boite vide"><b>Compte non relié</b>Ce compte n’a pas encore d’espace. Contactez Glow Studio.<br><br><button class="btn l" onclick="sortir()">Se déconnecter</button></div></div>';return}
