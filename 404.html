@@ -379,6 +379,9 @@ var ETAPES=[
  ['technique','Mise en place technique','Compte publicitaire, page et suivi.'],
  ['appel_lancement','Appel de lancement','On valide tout ensemble avant de diffuser.'],
  ['lancement','Lancement et suivi régulier','Diffusion des publicités et optimisation continue.']];
+var ETAPES_BONUS={charte:['charte','Charte graphique (bonus offert)','Logo, couleurs et typographies de votre marque. Valeur 650 €, offerte.'],site:['site','Site internet (bonus offert)','Votre site professionnel. Valeur 1 400 €, offert.']};
+function etapesDe(c){var b=(c&&c.bonus)||[],out=[];ETAPES.forEach(function(x){out.push(x);if(x[0]==='tournage')['charte','site'].forEach(function(k){if(b.indexOf(k)>=0)out.push(ETAPES_BONUS[k])})});return out}
+function etatEtape(k){var e=S.client.etapes||{};if(e[k])return e[k];if(ETAPES_BONUS[k]&&S.livrables.some(function(l){return l.bonus===k}))return 'fait';return 'attente'}
 var ST={a_appeler:'À appeler',nrp:'Pas décroché',a_rappeler:'À rappeler',rdv:'RDV pris',rdv_non_honore:'RDV non honoré',devis_envoye:'Devis envoyé',devis_accepte:'Devis accepté',devis_refuse:'Devis refusé',perdu:'Lead perdu',hors_zone:'Hors zone'};
 function stLab(l){return l.statut==='nrp'&&l.tentatives>1?'Pas décroché ×'+l.tentatives:(ST[l.statut]||l.statut)}
 var FILTRES=[['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',['rdv']],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']],['tous','Tous',null]];
@@ -549,7 +552,7 @@ function pubsAValider(){return S.pubs.filter(function(p){return p.statut==='a_va
 function aResultat(){var n=Date.now();return S.leads.filter(function(l){return l.statut==='rdv'&&l.rdv_le&&D(l.rdv_le)<n-30*6e4})}
 function aVenir(){var n=Date.now();return S.leads.filter(function(l){return l.statut==='rdv'&&l.rdv_le&&D(l.rdv_le)>=n-30*6e4}).sort(function(a,b){return D(a.rdv_le)-D(b.rdv_le)})}
 function rappels(){return S.leads.filter(function(l){return l.statut==='a_rappeler'&&l.rappel_le}).sort(function(a,b){return D(a.rappel_le)-D(b.rappel_le)})}
-function avancement(){var e=S.client.etapes||{},f=ETAPES.filter(function(x){return e[x[0]]==='fait'}).length;var c=ETAPES.find(function(x){return e[x[0]]!=='fait'});return {pct:Math.round(f/ETAPES.length*100),cours:c?c[1]:'Projet terminé'}}
+function avancement(){var E=etapesDe(S.client),f=E.filter(function(x){return etatEtape(x[0])==='fait'}).length;var c=E.find(function(x){return etatEtape(x[0])!=='fait'});return {pct:Math.round(f/E.length*100),cours:c?c[1]:'Projet terminé'}}
 
 /* ---------- Alertes sur le téléphone ---------- */
 function etatAlertes(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -802,6 +805,7 @@ function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="
 function actionEtape(k,s){var c=S.client,o=S.onb;
  if(k==='questionnaire'){if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
   return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le questionnaire')+'</button>'}
+ if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
  if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
  if((k==='onboarding'||k==='appel_lancement')&&s==='cours'&&c.prochain_rdv)return '<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'');
@@ -810,7 +814,7 @@ function rProjet(){
  var e=S.client.etapes||{},av=avancement(),lab={fait:'Terminé',cours:'En cours',attente:'À venir'},L=S.livrables,F=S.formations;
  L=L.filter(function(l){return !l.bonus||mesBonus().indexOf(l.bonus)<0});
  $('p-projet').innerHTML='<div class="titre"><h2>Votre projet</h2><span class="doux pt">'+av.pct+' % terminé</span></div><div class="barre" style="margin-bottom:6px"><i style="width:'+Math.max(av.pct,4)+'%"></i></div>'+
-  '<ol class="etapes">'+ETAPES.map(function(x,i){var s=e[x[0]]||'attente',a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
+  '<ol class="etapes">'+etapesDe(S.client).map(function(x,i){var s=etatEtape(x[0]),a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
    return '<li class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
   (mesBonus().length?'<p class="etiq">Vos bonus</p>'+rBonus():'')+
   (L.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
@@ -967,7 +971,7 @@ window.ADMIN=(function(){
   carte('Infos client',champ('f_sheet','Lien du Google Sheet des leads',c.sheet_id?'https://docs.google.com/spreadsheets/d/'+c.sheet_id:'','text','Partagé avec team.glow.studio@gmail.com. Le robot y lit les leads toutes les 5 minutes.')+
    champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
-  carte('Avancement du projet','<div class="etapes-adm">'+ETAPES.map(function(x){var v=e[x[0]]||'';
+  carte('Avancement du projet','<div class="etapes-adm">'+etapesDe(c).map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
    champ('f_afaire','À faire de son côté (affiché sur son accueil, vide = rien)',c.a_faire,'area')+champ('f_rdv','Prochain RDV avec vous (affiché sur son Accueil et dans Contact, vide = rien)',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
    '<button class="btn l" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>'))}
