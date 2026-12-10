@@ -377,6 +377,7 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .rdv-glow{margin-top:14px;padding-top:14px;border-top:1px solid var(--bord2)}.rdv-glow b{display:block;margin-top:4px}
 #p-projet li.flash .et{outline:2px solid var(--clair);outline-offset:3px;transition:outline-color .4s}
 .onb-intro{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(77,124,255,.10);border:1px solid rgba(77,124,255,.3);font-size:14px;line-height:1.5}
+.depot svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2}
 </style>
 </head>
 <body>
@@ -409,18 +410,17 @@ var ETAPES=[
  ['questionnaire','Formulaire de lancement','Vos photos et vos meilleurs clients : la matière de vos publicités.'],
  ['scripts','Rédaction des scripts publicitaires','Nous écrivons les scripts de vos publicités.'],
  ['tournage','Tournages et montages des publicités','Vos publicités prennent vie.'],
- ['technique','Mise en place technique','Compte publicitaire, page et suivi.'],
  ['appel_lancement','Appel de lancement','On valide tout ensemble avant de diffuser.'],
  ['lancement','Lancement et suivi régulier','Diffusion des publicités et optimisation continue.']];
 var ETAPES_BONUS={charte:['charte','Charte graphique (bonus offert)','Logo, couleurs et typographies de votre marque. Valeur 650 €, offerte.'],site:['site','Site internet (bonus offert)','Votre site professionnel. Valeur 1 400 €, offert.']};
-function etapesDe(c){var b=(c&&c.bonus)||[],out=[];ETAPES.forEach(function(x){out.push(x);if(x[0]==='tournage')['charte','site'].forEach(function(k){if(b.indexOf(k)>=0)out.push(ETAPES_BONUS[k])})});return out}
+function etapesDe(c){var b=(c&&c.bonus)||[],out=[];ETAPES.forEach(function(x){out.push(x);if(x[0]==='questionnaire')['charte','site'].forEach(function(k){if(b.indexOf(k)>=0)out.push(ETAPES_BONUS[k])})});return out}
 function etatEtape(k){var e=S.client.etapes||{};if(e[k])return e[k];if(ETAPES_BONUS[k]&&S.livrables.some(function(l){return l.bonus===k}))return 'fait';return 'attente'}
 var ST={a_appeler:'À appeler',nrp:'Pas décroché',a_rappeler:'À rappeler',rdv:'RDV pris',rdv_non_honore:'RDV non honoré',devis_envoye:'Devis envoyé',devis_accepte:'Devis accepté',devis_refuse:'Devis refusé',perdu:'Lead perdu',hors_zone:'Hors zone'};
 function stLab(l){return l.statut==='nrp'&&l.tentatives>1?'Pas décroché ×'+l.tentatives:(ST[l.statut]||l.statut)}
 var FILTRES=[['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',['rdv']],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']],['tous','Tous',null]];
 var ONB=[
  {t:'Vos photos et vidéos',i:'Mettez TOUT ce que vous avez, en vrac : chantiers, équipe, camion, avant / après, même flou ou mal cadré. Ne triez rien, c’est nous qui trions.',q:[['fichiers_chantier','Toutes vos photos (chantiers, équipe, véhicules…)','depot','chantier'],['fichiers_video','Vos vidéos (facultatif)','depot','video'],['fichiers_logo','Votre logo (si vous en avez un)','depot','logo']]},
- {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Nom, téléphone et ville de chaque client (un par ligne)','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]}];
+ {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Pour chaque client : nom, téléphone, ville et prestation réalisée (ex. : Jean Martin, 06 12 34 56 78, Lyon, PAC air-eau). Un client par ligne.','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
