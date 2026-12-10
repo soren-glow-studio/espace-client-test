@@ -395,8 +395,8 @@ body.menu .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .pt-badge{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px var(--fond),0 0 10px rgba(248,113,113,.8);transform:scale(0);transition:transform .25s}
 .pt-badge.on{transform:scale(1)}
 body.menu .pt-badge{transform:scale(0)}
-.voile{position:fixed;inset:0;z-index:30;background:rgba(3,5,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
-body.menu .voile{opacity:1;pointer-events:auto}
+.m-voile{position:fixed;inset:0;z-index:30;background:rgba(3,5,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+body.menu .m-voile{opacity:1;pointer-events:auto}
 body.menu{overflow:hidden}
 .tiroir{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(340px,86vw);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(165deg,rgba(24,34,64,.96),rgba(8,11,20,.97) 55%);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-left:1px solid var(--bord2);box-shadow:-30px 0 80px -20px rgba(0,0,0,.8),inset 1px 0 0 rgba(143,176,255,.08);transform:translateX(104%);transition:transform .45s cubic-bezier(.6,.05,.2,1);overflow-y:auto}
 .tiroir::before{content:'';position:absolute;top:-120px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(77,124,255,.35),transparent 70%);pointer-events:none}
@@ -427,6 +427,53 @@ body.menu .tiroir a{opacity:1;transform:none}
 /* Bannière pleine largeur, le reste garde les marges */
 .page>.banniere{margin:0 calc(50% - 50vw) 18px;border-radius:0;border-left:0;border-right:0;border-top:0;padding:44px 20px 38px}
 @media (max-width:760px){.plus{bottom:calc(24px + env(safe-area-inset-bottom))}}
+/* ---- Avant l'appel d'onboarding (TeamViewer, Facebook) ---- */
+.prepa{width:100%;margin-top:4px;padding:12px;border-radius:16px;background:rgba(77,124,255,.06);border:1px solid rgba(77,124,255,.25)}
+.prepa-t{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9db8ff;margin:0 0 8px}
+.prepa-l{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 6px;border-radius:12px;color:var(--txt)}
+.prepa-l+.prepa-l{border-top:1px solid var(--bord)}
+.prepa-l b{display:block;font-size:14.5px;font-weight:600}.prepa-l small{display:block;font-size:12.5px;color:var(--doux)}
+.prepa-l .tbox{flex:none}.prepa-l .fl{margin-left:auto}
+.prepa-l.ok b{color:var(--doux);text-decoration:line-through}.prepa-l.ok .tbox{background:var(--vert);border-color:var(--vert)}
+.vrai{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--bord2);background:#fff}
+.vrai img{display:block;width:100%;height:auto}
+.cadre-r{position:absolute;border:3px solid #ef2b2b;border-radius:10px;box-shadow:0 0 0 3px rgba(239,43,43,.25);animation:rougePulse 1.4s ease-in-out infinite}
+.fl-img{position:absolute;width:18%;max-width:70px;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M58 6 L22 42' stroke='%23ef2b2b' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M8 56 L14 30 L34 50 Z' fill='%23ef2b2b'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(0,-10%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:flecheBouge 1.1s ease-in-out infinite}
+@keyframes flecheBouge{0%,100%{translate:0 0}50%{translate:5px -5px}}
+@keyframes rougePulse{0%,100%{box-shadow:0 0 0 2px rgba(239,43,43,.35)}50%{box-shadow:0 0 0 8px rgba(239,43,43,0)}}
+.mock.pc{width:100%;max-width:300px;border-radius:12px;border-width:4px;min-height:0;background:#e9ecf3;padding:10px}
+.mock .cible{position:relative;outline:3px solid #ef2b2b;outline-offset:3px;border-radius:8px;animation:rougePulse 1.4s ease-in-out infinite}
+.mock .fl-r{position:absolute;right:-6px;bottom:-34px;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M58 58 L24 24' stroke='%23ef2b2b' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M6 6 L34 12 L12 34 Z' fill='%23ef2b2b'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));animation:flecheBouge2 1.1s ease-in-out infinite;pointer-events:none;z-index:2}
+@keyframes flecheBouge2{0%,100%{translate:0 0}50%{translate:4px 4px}}
+.mock .m-win{background:#fff;border-radius:8px;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.15);margin-bottom:26px}
+.mock .m-wt{display:flex;align-items:center;gap:5px;padding:6px 9px;background:#f3f4f7;border-bottom:1px solid #e3e5ea;border-radius:8px 8px 0 0;font-size:10.5px;color:#444}
+.mock .m-wt span{flex:1}.mock .m-wt em{font-style:normal;letter-spacing:4px;color:#888}
+.mock .m-win.mac .m-wt i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.mock .m-win.mac .m-wt i+i{background:#febc2e}.mock .m-win.mac .m-wt i+i+i{background:#28c840}
+.mock .m-win.mac .m-wt span{text-align:center;margin-right:30px}
+.mock .m-wc{padding:10px;display:flex;flex-direction:column;gap:8px}
+.mock .m-wc p{margin:0}.mock .m-pe{font-weight:600}
+.mock .m-bt{display:flex;gap:8px;justify-content:flex-end}
+.mock .bt{display:inline-block;padding:5px 14px;border-radius:6px;background:#e6e8ee;font-weight:600}
+.mock .bt.bleu{background:#1a63e8;color:#fff}
+.mock .m-chk{display:flex;gap:8px;align-items:center;padding:4px}
+.mock .m-chk i{width:16px;height:16px;border-radius:4px;background:#1a63e8;color:#fff;font-style:normal;display:grid;place-items:center;font-size:11px}
+.mock .m-id{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:8px;background:#f5f7fb}
+.mock .m-id b{font-size:15px;letter-spacing:.04em;color:#0e2f7a}.mock .m-id small{color:#666}
+.mock .m-nav{background:#fff;border-radius:8px;padding:8px;margin-bottom:28px}
+.mock .m-nb{font-weight:600;padding-bottom:6px;border-bottom:1px solid #eee;margin-bottom:8px}
+.mock .m-dl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px}.mock .m-dl small{width:100%;color:#1a63e8;padding-left:22px}
+.mock .m-icones{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px}
+.mock .m-tv{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1a63e8,#0e3ea8);color:#fff;font-size:22px;display:grid;place-items:center}
+.mock .m-tog{display:flex;justify-content:space-between;align-items:center;padding:6px}
+.mock .m-tog i{width:28px;height:16px;border-radius:99px;background:#28c840;position:relative}.mock .m-tog i::after{content:'';position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.mock .m-fb{background:#fff;border-radius:10px;overflow:visible;margin-bottom:28px;display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.mock .m-fbh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-weight:700;color:#1b5fd6;font-size:14px;border-bottom:1px solid #eef0f4}
+.mock .rond3{padding:2px 6px;color:#333}
+.mock .m-champ{margin:4px 10px;padding:8px;border:1px solid #ccd0d8;border-radius:8px;color:#888}
+.mock .m-fb .bt{margin:0 10px;text-align:center}
+.mock .m-papier{background:#fffbe6;border-radius:4px;padding:12px;font-family:'Comic Sans MS','Segoe Print',cursive;color:#333;line-height:2;margin-bottom:28px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.mock .m-alerte.cible{margin-bottom:28px}
+.lien-dl{width:100%;font-size:12.5px;color:var(--doux);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -614,13 +661,13 @@ function coquille(){
  $('app').innerHTML=(S.admin?'<div class="bandeau-admin">Vous êtes admin : les boutons orange ne sont visibles que par vous · <a href="'+CFG.base+'admin/">Retour admin</a></div>':'')+
  '<header class="haut"><div class="w"><a class="marque" href="#" data-p="accueil"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg><span>GLOW STUDIO</span></a><b class="titre-p" id="titrep"></b>'+
  '<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i><span class="pt-badge" id="b-menu"></span></button></div></header>'+
- '<div class="voile" id="voile"></div><aside class="tiroir" id="tiroir" aria-hidden="true"><div class="t-haut"><span class="t-logo">'+avatar(S.client.entreprise)+'</span><div><small>ESPACE CLIENT</small><b>'+h(S.client.entreprise)+'</b></div><button class="t-x" id="tx" aria-label="Fermer">'+svg('x')+'</button></div>'+
+ '<div class="m-voile" id="mvoile"></div><aside class="tiroir" id="tiroir" aria-hidden="true"><div class="t-haut"><span class="t-logo">'+avatar(S.client.entreprise)+'</span><div><small>ESPACE CLIENT</small><b>'+h(S.client.entreprise)+'</b></div><button class="t-x" id="tx" aria-label="Fermer">'+svg('x')+'</button></div>'+
  '<nav class="t-nav onglets">'+PAGES.map(function(p,i){return '<a href="#" data-p="'+p[0]+'" style="--i:'+i+'"><span class="t-ic">'+svg(p[0]==='contact'?'tel':p[0])+'</span>'+p[1]+'<span class="badge" id="b-'+p[0]+'"></span></a>'}).join('')+'</nav>'+
  '<div class="t-bas"><a href="#" onclick="fermerMenu();ouvrirParams();return false" style="--i:5"><span class="t-ic">'+svg('reglages')+'</span>Paramètres</a><a href="#" onclick="fermerMenu();ouvrirTuto();return false" style="--i:6"><span class="t-ic">'+svg('cloche')+'</span>Recevoir les alertes</a><a href="#" class="t-sortir" onclick="sortir();return false" style="--i:7"><span class="t-ic">'+svg('sortir')+'</span>Se déconnecter</a><p>Glow Studio · votre agence</p></div></aside>'+
  '<main class="w">'+PAGES.map(function(p){return '<section class="page" id="p-'+p[0]+'"></section>'}).join('')+'</main>'+
  '<button class="plus" id="plus" aria-label="Ajouter un contact">'+svg('plus')+'</button>';
  document.querySelectorAll('[data-p]').forEach(function(a){a.onclick=function(e){e.preventDefault();page(a.dataset.p)}});
- $('plus').onclick=ajoutLead;$('burger').onclick=function(){document.body.classList.contains('menu')?fermerMenu():ouvrirMenu()};$('voile').onclick=fermerMenu;$('tx').onclick=fermerMenu;
+ $('plus').onclick=ajoutLead;$('burger').onclick=function(){document.body.classList.contains('menu')?fermerMenu():ouvrirMenu()};$('mvoile').onclick=fermerMenu;$('tx').onclick=fermerMenu;
  document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerMenu()});
  var dep=(location.hash.match(/^#(\w+)(?:\/(.+))?/)||[]);
  page(PAGES.some(function(p){return p[0]===dep[1]})?dep[1]:'accueil',true);
@@ -680,6 +727,8 @@ function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_activ
  if(nv.length)t.push({auto:1,titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
  if(res.length)t.push({auto:1,titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
  if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
+ if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"ouvrirPrepa('tv')"});
+  if(!prepaFaite('fb'))t.push({auto:1,titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"ouvrirPrepa('fb')"})}
  if(!o.termine)t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
  var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
  if(ta.indexOf('scripts')>=0&&sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
@@ -764,6 +813,64 @@ function ouvrirTuto(os){os=os||(/Android/i.test(navigator.userAgent)?'android':'
   '<div class="puces" style="margin:14px 0 4px"><button class="puce'+(os==='ios'?' on':'')+'" onclick="ouvrirTuto(\'ios\')">iPhone</button><button class="puce'+(os==='android'?' on':'')+'" onclick="ouvrirTuto(\'android\')">Android</button></div>'+
   '<div class="tuto">'+TUTO[os].map(function(e,i){return '<div class="t-et"><div class="t-tx"><span class="t-n">'+(i+1)+'</span><div><b>'+e[0]+'</b><p>'+e[1]+'</p></div></div><div class="mock">'+e[2]+'</div></div>'}).join('')+'</div>'+
   (etatAlertes()==='proposer'?'<button class="btn" style="margin-top:16px" onclick="activerAlertes().then(fermer)">'+svg('cloche')+'Activer les alertes maintenant</button>':''))}
+
+/* ---------- Avant l'appel d'onboarding : TeamViewer + accès Facebook ---------- */
+var TV_PAGE={win:'https://www.teamviewer.com/fr/download/windows/',mac:'https://www.teamviewer.com/fr/download/macos/'};
+var TV_DIRECT={win:'https://download.teamviewer.com/download/TeamViewerQS_x64.exe',mac:'https://download.teamviewer.com/download/TeamViewerQS.dmg'};
+var FL='<i class="fl-r"></i>';
+function fenetre(titre,corps,mac){return '<div class="m-win'+(mac?' mac':'')+'"><div class="m-wt">'+(mac?'<i></i><i></i><i></i>':'')+'<span>'+titre+'</span>'+(mac?'':'<em>— ▢ ✕</em>')+'</div><div class="m-wc">'+corps+'</div></div>'}
+var PREPA={
+ tv:{titre:'Installer TeamViewer',sous:'Le jour de l’appel, on prend la main sur votre ordinateur pour tout installer à votre place. Vous n’avez rien à faire d’autre. 3 minutes.',
+  win:[
+   ['Sur votre ORDINATEUR, ouvrez la page TeamViewer','Pas sur le téléphone : il faut un ordinateur. Cliquez sur le bouton bleu ci-dessous depuis votre ordinateur, ou copiez le lien.',
+    '<div class="vrai"><img src="'+CFG.base+'img/tv-telecharger.png" alt="Page de téléchargement TeamViewer"><span class="cadre-r" style="left:49.6%;top:80%;width:23.6%;height:12%"></span><span class="fl-img" style="left:74%;top:72%"></span></div>','page'],
+   ['Cliquez sur « Télécharger QuickSupport »','Le bouton BLANC à droite (« Obtenez une assistance »). Pas le bouton bleu : celui-là, c’est pour nous.',
+    '<div class="vrai"><img src="'+CFG.base+'img/tv-telecharger.png" alt=""><span class="cadre-r" style="left:49.6%;top:80%;width:23.6%;height:12%"></span><span class="fl-img" style="left:74%;top:72%"></span></div>'],
+   ['Ouvrez le fichier téléchargé','Il apparaît en haut à droite de votre navigateur (ou dans le dossier « Téléchargements »). Cliquez dessus : TeamViewerQS_x64.exe.',
+    '<div class="m-nav"><div class="m-nb"><span>Téléchargements</span></div><div class="m-dl cible">📄 <b>TeamViewerQS_x64.exe</b><small>Ouvrir le fichier</small>'+FL+'</div></div>'],
+   ['Si Windows pose une question, cliquez « Oui »','« Voulez-vous autoriser cette application à apporter des modifications ? » : c’est normal, c’est TeamViewer.',
+    fenetre('Contrôle de compte d’utilisateur','<p>Voulez-vous autoriser cette application à apporter des modifications à votre appareil ?</p><b>TeamViewer</b><div class="m-bt"><span class="bt cible bleu">Oui'+FL+'</span><span class="bt">Non</span></div>')],
+   ['Acceptez les conditions, puis « Continuer »','Si une case à cocher apparaît, cochez-la. Ensuite, plus rien à toucher.',
+    fenetre('TeamViewer QuickSupport','<p class="m-pe">Conditions de licence et de protection des données</p><div class="m-chk cible"><i>✓</i>J’accepte les conditions'+FL+'</div><div class="m-bt"><span class="bt bleu">Continuer</span></div>')],
+   ['Une fenêtre affiche « Votre ID » et un « Mot de passe »','C’est gagné. Laissez cette fenêtre ouverte le jour de l’appel : on vous demandera ces 2 informations, à dire à voix haute.',
+    fenetre('TeamViewer QuickSupport','<p class="m-pe">Autoriser le contrôle à distance</p><div class="m-id cible"><small>Votre ID</small><b>1 234 567 890</b><small>Mot de passe</small><b>ab12cd</b>'+FL+'</div>')]],
+  mac:[
+   ['Sur votre MAC, ouvrez la page TeamViewer','Pas sur le téléphone : il faut un ordinateur. Cliquez sur le bouton bleu ci-dessous depuis votre Mac.',
+    '<div class="vrai"><img src="'+CFG.base+'img/tv-telecharger.png" alt="Page de téléchargement TeamViewer"><span class="cadre-r" style="left:49.6%;top:80%;width:23.6%;height:12%"></span><span class="fl-img" style="left:74%;top:72%"></span></div>','page'],
+   ['Cliquez sur « Télécharger QuickSupport »','Le bouton BLANC à droite (« Obtenez une assistance »). La page Mac est la même que sur l’image.',
+    '<div class="vrai"><img src="'+CFG.base+'img/tv-telecharger.png" alt=""><span class="cadre-r" style="left:49.6%;top:80%;width:23.6%;height:12%"></span><span class="fl-img" style="left:74%;top:72%"></span></div>'],
+   ['Ouvrez le fichier, puis l’icône TeamViewer','Dans « Téléchargements », double-cliquez sur TeamViewerQS.dmg, puis double-cliquez sur l’icône TeamViewer QuickSupport.',
+    fenetre('TeamViewerQS','<div class="m-icones"><span class="m-tv cible">⇄'+FL+'</span><small>TeamViewer QuickSupport</small></div>',1)],
+   ['Si le Mac demande « Voulez-vous vraiment l’ouvrir ? », cliquez « Ouvrir »','C’est normal : l’application vient d’Internet.',
+    fenetre('','<p><b>« TeamViewer QuickSupport » est une app téléchargée depuis Internet. Voulez-vous vraiment l’ouvrir ?</b></p><div class="m-bt"><span class="bt">Annuler</span><span class="bt cible bleu">Ouvrir'+FL+'</span></div>',1)],
+   ['Autorisez l’écran et le contrôle','Le Mac ouvre « Réglages Système » › « Confidentialité et sécurité ». Activez TeamViewer dans « Enregistrement de l’écran » puis dans « Accessibilité ». Si on vous le demande, tapez le mot de passe de votre Mac.',
+    fenetre('Confidentialité et sécurité','<p class="m-pe">Enregistrement de l’écran</p><div class="m-tog cible">TeamViewer QuickSupport<i></i>'+FL+'</div><p class="m-pe">Accessibilité</p><div class="m-tog cible">TeamViewer QuickSupport<i></i></div>',1)],
+   ['Une fenêtre affiche « Votre ID » et un « Mot de passe »','C’est gagné. Laissez cette fenêtre ouverte le jour de l’appel : on vous demandera ces 2 informations, à dire à voix haute.',
+    fenetre('TeamViewer QuickSupport','<p class="m-pe">Autoriser le contrôle à distance</p><div class="m-id cible"><small>Votre ID</small><b>1 234 567 890</b><small>Mot de passe</small><b>ab12cd</b>'+FL+'</div>',1)]]},
+ fb:{titre:'Préparer vos accès Facebook',sous:'Pendant l’appel, on relie votre page Facebook à vos publicités. Sans vos accès, l’appel ne sert à rien. 5 minutes.',
+  tel:[
+   ['Ouvrez l’application Facebook sur votre téléphone','Vérifiez que vous êtes connecté à VOTRE compte personnel : celui qui gère la page Facebook de votre entreprise.',
+    '<div class="m-fb"><div class="m-fbh">facebook<span class="cible rond3">☰'+FL+'</span></div><div class="m-page"></div></div>'],
+   ['Retrouvez l’e-mail ou le numéro de votre compte','Menu ☰ › Paramètres et confidentialité › Paramètres › Espace Comptes › Informations personnelles › Coordonnées. Notez l’e-mail ou le numéro affiché.',
+    '<div class="m-fb"><div class="m-fbh">Espace Comptes</div><div class="m-li">Mot de passe et sécurité</div><div class="m-li cible">Informations personnelles'+FL+'</div><div class="m-li">Coordonnées</div></div>'],
+   ['Vous ne connaissez pas votre mot de passe ? Changez-le maintenant','Pas le jour de l’appel : ça prend parfois une heure. Bouton ci-dessous › « Trouvez votre compte » › tapez votre e-mail ou numéro › entrez le code reçu › choisissez un nouveau mot de passe.',
+    '<div class="m-fb"><div class="m-fbh">Trouvez votre compte</div><div class="m-champ">E-mail ou numéro de mobile</div><span class="bt bleu cible">Rechercher'+FL+'</span></div>','mdp'],
+   ['Notez votre identifiant et votre mot de passe sur papier','Gardez-les près de vous pour l’appel. Ne nous les envoyez jamais par message : c’est vous qui les tapez pendant l’appel.',
+    '<div class="m-papier cible">E-mail : ......................<br>Mot de passe : ..............'+FL+'</div>'],
+   ['Le jour de l’appel, gardez votre téléphone à la main','Facebook envoie souvent un code de sécurité (SMS, e-mail ou notification « Est-ce bien vous ? »). Sans le téléphone, on reste bloqués.',
+    '<div class="m-alerte cible"><b>Facebook : votre code de connexion est 123456</b>'+FL+'</div>']]}};
+function prepaFaite(k){return !!((S.onb.reponses||{})['prepa_'+k])}
+async function marquerPrepa(k,v){S.onb.reponses=Object.assign({},S.onb.reponses||{});S.onb.reponses['prepa_'+k]=v;await sauverOnb();fermer();rendre();if(v)toast('Parfait, c’est prêt')}
+function ouvrirPrepa(k,os){var P=PREPA[k];os=os||(k==='fb'?'tel':(/Mac/i.test(navigator.platform)?'mac':'win'));S.ouvert=null;S.dlg=true;
+ var et=P[os],lien=function(x){return x==='page'?'<a class="btn petit" target="_blank" rel="noopener" href="'+TV_PAGE[os]+'">'+svg('plus')+'Ouvrir la page TeamViewer</a><button class="btn l petit" onclick="copierTxt(\''+TV_PAGE[os]+'\')">Copier le lien</button><a class="lien-dl" href="'+TV_DIRECT[os]+'">Ou télécharger directement QuickSupport</a>':x==='mdp'?'<a class="btn petit" target="_blank" rel="noopener" href="https://www.facebook.com/login/identify">Retrouver mon mot de passe Facebook</a>':''};
+ ouvrir('<div class="fh"><h2>'+P.titre+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt">'+P.sous+'</p>'+
+  (k==='tv'?'<div class="puces" style="margin:14px 0 4px"><button class="puce'+(os==='win'?' on':'')+'" onclick="ouvrirPrepa(\'tv\',\'win\')">Ordinateur Windows</button><button class="puce'+(os==='mac'?' on':'')+'" onclick="ouvrirPrepa(\'tv\',\'mac\')">Mac</button></div>':'')+
+  '<div class="tuto">'+et.map(function(e,i){var l=lien(e[3]);return '<div class="t-et"><div class="t-tx"><span class="t-n">'+(i+1)+'</span><div><b>'+e[0]+'</b><p>'+e[1]+'</p></div></div><div class="'+(e[2].indexOf('class="vrai"')>=0?'':'mock pc')+'">'+e[2]+'</div>'+(l?'<div class="act" style="margin-top:0">'+l+'</div>':'')+'</div>'}).join('')+'</div>'+
+  (prepaFaite(k)?'<button class="btn l" style="margin-top:16px" onclick="marquerPrepa(\''+k+'\',false)">Finalement, ce n’est pas fait</button>':'<button class="btn" style="margin-top:16px" onclick="marquerPrepa(\''+k+'\',true)">'+svg('check')+'C’est fait</button>')+
+  '<p class="doux pt" style="margin-top:10px;text-align:center">Bloqué ? Écrivez-nous depuis l’onglet Contact, on vous aide.</p>')}
+function copierTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Lien copié : collez-le sur votre ordinateur')},function(){prompt('Copiez ce lien :',t)})}
+function rPrepa(){return '<div class="prepa"><p class="prepa-t">À préparer avant l’appel</p>'+['tv','fb'].map(function(k){var f=prepaFaite(k);
+  return '<button class="prepa-l'+(f?' ok':'')+'" onclick="ouvrirPrepa(\''+k+'\')"><span class="tbox">'+(f?svg('check'):'')+'</span><span><b>'+PREPA[k].titre+'</b><small>'+(f?'Fait':'Tuto pas à pas en images')+'</small></span>'+CHEV+'</button>'}).join('')+'</div>'}
 
 /* ---------- Paramètres ---------- */
 function ouvrirParams(){S.ouvert=null;S.dlg=true;var al=etatAlertes();
@@ -916,6 +1023,7 @@ function actionEtape(k,s){var c=S.client,o=S.onb;
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
  if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
+ if(k==='onboarding'&&s!=='fait'){var rv=s==='cours'&&c.prochain_rdv?'<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':''):'';return rPrepa()+rv}
  if((k==='onboarding'||k==='appel_lancement')&&s==='cours'&&c.prochain_rdv)return '<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'');
  return ''}
 function rProjet(){
