@@ -270,7 +270,11 @@ async function demarrer(){
  if(!p.data){$('app').innerHTML='<div class="cnx"><div class="boite vide"><b>Compte non relié</b>Ce compte n’a pas encore d’espace. Contactez Glow Studio.<br><br><button class="btn l" onclick="sortir()">Se déconnecter</button></div></div>';return}
  S.user=s.user;S.profil=p.data;S.admin=p.data.role==='admin';
  var slug=route();
- if(S.admin&&(slug==='admin'||!slug)){aller('admin');return window.ADMIN?ADMIN.ouvrir():ecranVide('Page admin en construction.')}
+ if(S.admin&&(slug==='admin'||!slug)){aller('admin');if(window.ADMIN)return ADMIN.ouvrir();
+  var cl=(await sb.from('clients').select('slug,entreprise').order('entreprise')).data||[];
+  $('app').innerHTML='<div class="cnx"><div class="boite"><div class="banniere">'+FOND+LOGO+'<small>ADMIN</small><h1>Glow Studio</h1></div><p class="doux pt">Page admin complète en construction. Vos espaces clients :</p><div class="pile" style="margin-top:12px">'+
+   cl.map(function(c){return '<a class="action" href="'+CFG.base+h(c.slug)+'/"><span class="ic b">'+h(c.entreprise.charAt(0))+'</span><span><b>'+h(c.entreprise)+'</b><span>Voir comme le client</span></span><span class="fl">›</span></a>'}).join('')+
+   '</div><p style="text-align:center;margin-top:20px"><button class="pt doux" onclick="sortir()">Se déconnecter</button></p></div></div>';return}
  var q=S.admin?sb.from('clients').select('*').eq('slug',slug).maybeSingle():sb.from('clients').select('*').eq('id',p.data.client_id).maybeSingle();
  var c=await q;if(!c.data)return ecranVide('Espace introuvable.');
  S.client=c.data;if(!S.admin&&slug!==c.data.slug)aller(c.data.slug);
