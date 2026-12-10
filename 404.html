@@ -474,6 +474,21 @@ body.menu .tiroir a{opacity:1;transform:none}
 .mock .m-papier{background:#fffbe6;border-radius:4px;padding:12px;font-family:'Comic Sans MS','Segoe Print',cursive;color:#333;line-height:2;margin-bottom:28px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
 .mock .m-alerte.cible{margin-bottom:28px}
 .lien-dl{width:100%;font-size:12.5px;color:var(--doux);text-decoration:underline}
+
+/* ---- PC : onglets dans l'en-tête, pas de hamburger ---- */
+.h-nav{display:none}
+@media (min-width:761px){
+.burger,.tiroir,.m-voile,.titre-p{display:none!important}
+.haut .w{max-width:1100px}
+.h-nav{display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--bord)}
+.h-nav a{position:relative;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;color:var(--doux);font-size:13.5px;font-weight:500;transition:background .2s,color .2s}
+.h-nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.h-nav a.on{color:#fff;background:rgba(255,255,255,.08);box-shadow:var(--lueur)}
+.h-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.h-nav .badge{position:static;margin-left:2px;box-shadow:none}.h-nav .badge:empty{display:none}
+.h-par{width:34px;height:34px;margin-left:4px;display:grid;place-items:center;border-radius:10px;color:var(--doux)}
+.h-par:hover{color:#fff;background:rgba(255,255,255,.06)}
+}
 </style>
 </head>
 <body>
@@ -519,7 +534,8 @@ var ONB=[
  {t:'Vos clients',q:[['prestation_prio','Quelle prestation voulez-vous mettre en avant en priorité dans les publicités ?','area'],['type_client','Quel type de client correspond le plus à votre activité aujourd’hui ?','area'],['clients_ideaux','Les clients avec qui vous travaillez le mieux : qu’ont-ils en commun ?','area'],['difference','Qu’est-ce qui vous distingue de vos concurrents locaux ?','area']]},
  {t:'Vos photos et vidéos',i:'Mettez TOUT ce que vous avez, en vrac : chantiers, équipe, camion, avant / après, même flou ou mal cadré. Ne triez rien, c’est nous qui trions.',q:[['fichiers_chantier','Toutes vos photos (chantiers, équipe, véhicules…)','depot','chantier'],['fichiers_video','Vos vidéos (facultatif)','depot','video'],['fichiers_logo','Votre logo (si vous en avez un)','depot','logo']]},
  {t:'Vos avis clients',i:'Tous vos avis en plus de votre fiche Google : captures de SMS, e-mails, messages, vidéos de clients. Là aussi, tout ce que vous avez.',q:[['avis_google','Lien de votre fiche Google (facultatif)','text'],['fichiers_avis','Vos autres avis (captures, vidéos)','depot','avis']]},
- {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Pour chaque client : nom, téléphone, ville et prestation réalisée (ex. : Jean Martin, 06 12 34 56 78, Lyon, PAC air-eau). Un client par ligne.','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]}];
+ {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Pour chaque client : nom, téléphone, ville et prestation réalisée (ex. : Jean Martin, 06 12 34 56 78, Lyon, PAC air-eau). Un client par ligne.','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]},
+ {t:'Le rappel de vos contacts',i:'Un contact rappelé dans les 5 minutes signe beaucoup plus souvent qu’un contact rappelé le lendemain.',q:[['delai_rappel','En moyenne, sous combien de temps rappelez-vous un nouveau contact ?','choix',['Moins de 5 minutes','Moins d’une heure','Dans la journée','Le lendemain ou plus']],['qui_rappelle','Qui rappelle les contacts ? (nom et téléphone)','text']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
@@ -660,6 +676,7 @@ var PAGES=[['accueil','Accueil'],['leads','Contacts'],['agenda','Rendez-vous'],[
 function coquille(){
  $('app').innerHTML=(S.admin?'<div class="bandeau-admin">Vous êtes admin : les boutons orange ne sont visibles que par vous · <a href="'+CFG.base+'admin/">Retour admin</a></div>':'')+
  '<header class="haut"><div class="w"><a class="marque" href="#" data-p="accueil"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg><span>GLOW STUDIO</span></a><b class="titre-p" id="titrep"></b>'+
+ '<nav class="h-nav">'+PAGES.map(function(p){return '<a href="#" data-p="'+p[0]+'">'+svg(p[0]==='contact'?'tel':p[0])+p[1]+'<span class="badge" data-b="'+p[0]+'"></span></a>'}).join('')+'<button class="h-par" aria-label="Paramètres" onclick="ouvrirParams()">'+svg('reglages')+'</button></nav>'+
  '<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i><span class="pt-badge" id="b-menu"></span></button></div></header>'+
  '<div class="m-voile" id="mvoile"></div><aside class="tiroir" id="tiroir" aria-hidden="true"><div class="t-haut"><span class="t-logo">'+avatar(S.client.entreprise)+'</span><div><small>ESPACE CLIENT</small><b>'+h(S.client.entreprise)+'</b></div><button class="t-x" id="tx" aria-label="Fermer">'+svg('x')+'</button></div>'+
  '<nav class="t-nav onglets">'+PAGES.map(function(p,i){return '<a href="#" data-p="'+p[0]+'" style="--i:'+i+'"><span class="t-ic">'+svg(p[0]==='contact'?'tel':p[0])+'</span>'+p[1]+'<span class="badge" id="b-'+p[0]+'"></span></a>'}).join('')+'</nav>'+
@@ -676,7 +693,7 @@ function coquille(){
 function ouvrirMenu(){document.body.classList.add('menu');$('burger').setAttribute('aria-expanded','true');$('tiroir').setAttribute('aria-hidden','false')}
 function fermerMenu(){if(!$('burger'))return;document.body.classList.remove('menu');$('burger').setAttribute('aria-expanded','false');$('tiroir').setAttribute('aria-hidden','true')}
 function page(p,init){S.page=p;fermerMenu();var pg=PAGES.find(function(x){return x[0]===p});if($('titrep'))$('titrep').textContent=pg?pg[1]:'';history.replaceState(null,'',location.pathname+'#'+p);
- document.querySelectorAll('.onglets a').forEach(function(a){a.classList.toggle('on',a.dataset.p===p)});
+ document.querySelectorAll('.onglets a,.h-nav a').forEach(function(a){a.classList.toggle('on',a.dataset.p===p)});
  document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
  $('plus').classList.toggle('on',p==='leads');rendre();if(!init)scrollTo(0,0)}
 function rendre(){if(!S.client||!$('p-accueil'))return;
@@ -684,6 +701,7 @@ function rendre(){if(!S.client||!$('p-accueil'))return;
  var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}).length;
  $('b-leads').textContent=nv||'';$('b-agenda').textContent=aResultat().length||'';
  $('b-projet').textContent=(pubsAValider().length+(S.onb.termine?0:1))||'';
+ document.querySelectorAll('[data-b]').forEach(function(b){var s=$('b-'+b.dataset.b);b.textContent=s?s.textContent:''});
  var tot=['leads','agenda','projet'].reduce(function(s,k){return s+(+$('b-'+k).textContent||0)},0);$('b-menu').classList.toggle('on',tot>0);
  if(S.ouvert)rFiche()}
 function pubsAValider(){return S.pubs.filter(function(p){return p.statut==='a_valider'})}
