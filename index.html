@@ -376,6 +376,7 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .grosbloc .jauge{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
 .rdv-glow{margin-top:14px;padding-top:14px;border-top:1px solid var(--bord2)}.rdv-glow b{display:block;margin-top:4px}
 #p-projet li.flash .et{outline:2px solid var(--clair);outline-offset:3px;transition:outline-color .4s}
+.onb-intro{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(77,124,255,.10);border:1px solid rgba(77,124,255,.3);font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -405,7 +406,7 @@ function svg(n){return '<svg viewBox="0 0 24 24">'+IC[n]+'</svg>'}
 var ETAPES=[
  ['acompte','Acompte','Le point de départ de votre projet.'],
  ['onboarding',"Appel d'onboarding",'On met en place vos accès et on cadre le projet ensemble.'],
- ['questionnaire',"Brief d'onboarding",'Vos réponses nourrissent vos publicités.'],
+ ['questionnaire','Formulaire de lancement','Vos photos et vos meilleurs clients : la matière de vos publicités.'],
  ['scripts','Rédaction des scripts publicitaires','Nous écrivons les scripts de vos publicités.'],
  ['tournage','Tournages et montages des publicités','Vos publicités prennent vie.'],
  ['technique','Mise en place technique','Compte publicitaire, page et suivi.'],
@@ -418,12 +419,8 @@ var ST={a_appeler:'À appeler',nrp:'Pas décroché',a_rappeler:'À rappeler',rdv
 function stLab(l){return l.statut==='nrp'&&l.tentatives>1?'Pas décroché ×'+l.tentatives:(ST[l.statut]||l.statut)}
 var FILTRES=[['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',['rdv']],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']],['tous','Tous',null]];
 var ONB=[
- {t:'Votre entreprise',q:[['nom_commercial','Nom affiché sur vos publicités','text'],['ville','Ville de votre entreprise','text'],['zone',"Zone d'intervention (villes, départements, km)",'text'],['experience',"Depuis combien d'années installez-vous ?",'text']]},
- {t:'Votre offre',q:[['produits','Ce que vous installez','cases',['PAC air-eau','PAC air-air / clim','Chauffe-eau thermodynamique','Poêle / chaudière bois','Photovoltaïque','Autre']],['prix','Prix moyen d’une installation (TTC)','text'],['certifs','Certifications et garanties (RGE, QualiPAC…)','text']]},
- {t:'Vos clients',q:[['client_ideal','Votre client idéal (logement, âge, situation)','area'],['difference','Pourquoi vos clients vous choisissent plutôt qu’un concurrent ?','area']]},
- {t:'Vos preuves',q:[['nb_install',"Nombre d'installations réalisées",'text'],['avis_google','Lien de votre fiche Google (avis)','text'],['fichiers_avis','Captures de vos meilleurs avis','depot','avis']]},
- {t:'Vos photos',q:[['fichiers_chantier','Photos et vidéos de vos chantiers','depot','chantier'],['fichiers_logo','Votre logo','depot','logo']]},
- {t:'Vos rendez-vous',q:[['qui_rappelle','Qui rappelle les contacts reçus ?','text'],['creneaux','Vos créneaux pour les rendez-vous','area'],['tel_commercial','Numéro de la personne qui rappelle','text']]}];
+ {t:'Vos photos et vidéos',i:'Mettez TOUT ce que vous avez, en vrac : chantiers, équipe, camion, avant / après, même flou ou mal cadré. Ne triez rien, c’est nous qui trions.',q:[['fichiers_chantier','Toutes vos photos (chantiers, équipe, véhicules…)','depot','chantier'],['fichiers_video','Vos vidéos (facultatif)','depot','video'],['fichiers_logo','Votre logo (si vous en avez un)','depot','logo']]},
+ {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Nom, téléphone et ville de chaque client (un par ligne)','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
@@ -622,7 +619,7 @@ function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_activ
  if(nv.length)t.push({auto:1,titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
  if(res.length)t.push({auto:1,titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
  if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
- if(!o.termine)t.push({auto:1,titre:'Compléter votre brief d’onboarding',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',js:"versEtape('questionnaire')"});
+ if(!o.termine)t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
  var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
  if(ta.indexOf('scripts')>=0&&sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
  if(ta.indexOf('pubs')>=0&&cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
@@ -854,7 +851,7 @@ function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filte
 function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="'+js+'">'+svg('plus')+txt+'</button>':''}
 function actionEtape(k,s){var c=S.client,o=S.onb;
  if(k==='questionnaire'){if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
-  return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Compléter le brief')+'</button>'}
+  return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le formulaire')+'</button>'}
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
  if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
@@ -915,7 +912,7 @@ function rOnbF(){var o=S.onb,R=o.reponses||{};
   '<button class="btn l" style="margin-top:18px" onclick="S.onbVoir=false;S.onb.etape=0;rOnbF()">'+svg('edit')+'Modifier mes réponses</button>');return}
  var i=Math.min(o.etape,ONB.length-1),e=ONB[i];
  ouvrir('<div class="fh"><div><span class="doux pt">Étape '+(i+1)+' sur '+ONB.length+'</span><h2>'+h(e.t)+'</h2></div><button class="x" onclick="fermer()">×</button></div>'+
-  '<div class="etp">'+ONB.map(function(x,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div><p class="sauve" id="sauve">Enregistré automatiquement</p><div id="onbf">'+
+  '<div class="etp">'+ONB.map(function(x,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+(e.i?'<div class="onb-intro">'+h(e.i)+'</div>':'')+'<p class="sauve" id="sauve">Enregistré automatiquement</p><div id="onbf">'+
   e.q.map(function(q){var v=R[q[0]];
    if(q[2]==='text')return '<label class="ch">'+h(q[1])+'</label><input data-k="'+q[0]+'" value="'+h(v||'')+'">';
    if(q[2]==='area')return '<label class="ch">'+h(q[1])+'</label><textarea data-k="'+q[0]+'">'+h(v||'')+'</textarea>';
