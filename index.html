@@ -368,6 +368,14 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .tache.faite .ttx b{text-decoration:line-through;color:var(--doux)}
 .tache .fl{flex:none}
 .tfaites{margin-top:8px}.tfaites summary{cursor:pointer;color:var(--doux);font-size:13px;padding:6px 2px}
+.adm-bascule{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;font-weight:600;color:#fbbf24;cursor:pointer}
+.adm-bascule input{width:18px;height:18px;box-shadow:none;accent-color:#f59e0b}
+.grosbloc{padding:14px}
+.grosbloc .chiffres{margin:0}
+.grosbloc .sous-t{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
+.grosbloc .jauge{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
+.rdv-glow{margin-top:14px;padding-top:14px;border-top:1px solid var(--bord2)}.rdv-glow b{display:block;margin-top:4px}
+#p-projet li.flash .et{outline:2px solid var(--clair);outline-offset:3px;transition:outline-color .4s}
 </style>
 </head>
 <body>
@@ -599,27 +607,29 @@ function rAccueil(){
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
  var d=new Date(),deb=new Date(d.getFullYear(),d.getMonth(),1),mois=S.leads.filter(function(l){return D(l.recu_le)>=deb});
  var ventes=S.leads.filter(function(l){return l.statut==='devis_accepte'}),rdvs=S.leads.filter(function(l){return l.rdv_le});
- var act=[];
- if(nv.length)act.push(['users','b',nv.length,nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler','Plus vous rappelez vite, plus vous signez.',"go('leads','a_appeler')"]);
- if(res.length)act.push(['check','o',res.length,res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?','Dites-nous comment ça s’est passé.',"go('agenda')"]);
- if(rap.length)act.push(['rappel','o',rap.length,'Rappels prévus aujourd’hui',rap.map(function(l){return prenom(l.nom)}).join(', '),"go('agenda')"]);
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
-  '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length||resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
-  rBonus(true)+rTaches()+(act.length?'<p class="etiq">Vos contacts</p>':'')+
-  (act.length?'<div class="liste">'+act.map(function(a){return '<button class="action"'+(a[5]?' onclick="'+a[5]+'"':'')+'><span class="ic '+a[1]+'">'+svg(a[0])+(a[2]?'<i>'+a[2]+'</i>':'')+'</span><span class="tx"><b>'+h(a[3])+'</b><span>'+h(a[4])+'</span></span>'+(a[5]?CHEV:'')+'</button>'}).join('')+'</div>':'')+
-  '<p class="etiq">Ce mois-ci</p><div class="chiffres"><div><b>'+mois.length+'</b><span>contacts reçus</span></div><div><b>'+rdvs.filter(function(l){return D(l.rdv_le)>=deb}).length+'</b><span>RDV obtenus</span></div><div><b>'+ventes.filter(function(l){return D(l.maj)>=deb}).length+'</b><span>ventes</span></div></div>'+
-  (prochains.length?'<p class="etiq">Prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+
-  '<p class="etiq">Votre projet</p><button class="bloc jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
-  (c.prochain_rdv?'<div class="bloc" style="margin-top:10px"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b style="display:block;margin-top:4px">'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+
+  '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
+  rBonus(true)+rTaches()+
+  '<p class="etiq">Ce mois-ci</p><div class="bloc grosbloc"><div class="chiffres"><div><b>'+mois.length+'</b><span>contacts reçus</span></div><div><b>'+rdvs.filter(function(l){return D(l.rdv_le)>=deb}).length+'</b><span>RDV obtenus</span></div><div><b>'+ventes.filter(function(l){return D(l.maj)>=deb}).length+'</b><span>ventes</span></div></div>'+
+  (prochains.length?'<p class="sous-t">Vos prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+'</div>'+
+  '<p class="etiq">Votre projet</p><div class="bloc grosbloc"><button class="jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
+  (c.prochain_rdv?'<div class="rdv-glow"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:10px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+'</div>'+
   '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>';
 }
 /* ---------- Vos tâches (to-do du client, sans doublon) ---------- */
-function tachesAuto(){var t=[],pv=pubsAValider(),al=etatAlertes(),o=S.onb;
- t.push({auto:1,fait:!!o.termine,titre:'Compléter votre brief d’onboarding',detail:o.termine?'Merci, c’est reçu.':'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',js:'ouvrirOnb()'});
- if(pv.length)t.push({auto:1,titre:pv.length>1?'Valider vos '+pv.length+' publicités':'Valider votre publicité',detail:'Regardez et validez en un clic.',js:'ouvrirPubs()'});
+function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_actives||[];
+ var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5});
+ if(nv.length)t.push({auto:1,titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
+ if(res.length)t.push({auto:1,titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
+ if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
+ if(!o.termine)t.push({auto:1,titre:'Compléter votre brief d’onboarding',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',js:"versEtape('questionnaire')"});
+ var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
+ if(ta.indexOf('scripts')>=0&&sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
+ if(ta.indexOf('pubs')>=0&&cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
  if(al==='proposer')t.push({auto:1,titre:'Activer les alertes nouveaux contacts',detail:'Prévenu sur ce téléphone dès qu’un contact arrive.',js:'activerAlertes()'});
  if(al==='ios')t.push({auto:1,titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
  return t}
+function versEtape(k){page('projet');setTimeout(function(){var li=document.querySelector('#p-projet li[data-k="'+k+'"]');if(!li)return;li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.add('flash');setTimeout(function(){li.classList.remove('flash')},2200)},80)}
 function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fait,titre:x.titre,detail:x.detail,le:x.fait_le}});var a=tachesAuto(),vus={};
  return a.concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
 function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
@@ -627,11 +637,11 @@ function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':'')
  return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
   '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
   (t.auto&&!t.fait?CHEV:'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
-function rTaches(){var T=toutesTaches(),af=T.filter(function(t){return !t.fait}),f=T.filter(function(t){return t.fait});
+function rTaches(){var af=toutesTaches().filter(function(t){return !t.fait}),ta=S.client.taches_actives||[];
+ var bas=function(k,txt){return S.admin?'<label class="adm-bascule"><input type="checkbox"'+(ta.indexOf(k)>=0?' checked':'')+' onchange="ADMIN.basculeTache(\''+k+'\',this.checked)"> Afficher « '+txt+' » (quand il y en a à valider)</label>':''};
  return '<div class="titre" style="margin-top:20px"><h2 style="font-size:18px">Vos tâches</h2><span class="doux pt">'+(af.length?af.length+' à faire':'Tout est fait')+'</span></div>'+
   '<div class="taches">'+af.map(ligneTache).join('')+(af.length?'':'<p class="doux pt" style="padding:12px">Rien à faire de votre côté. Bravo.</p>')+'</div>'+
-  (f.length?'<details class="tfaites"><summary>Faites ('+f.length+')</summary><div class="taches">'+f.map(ligneTache).join('')+'</div></details>':'')+
-  adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')}
+  adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')+bas('scripts','Valider votre script')+bas('pubs','Valider votre publicité')}
 async function cocherTache(id){var t=S.taches.find(function(x){return x.id===id});if(!t)return;var v=!t.fait;t.fait=v;t.fait_le=v?new Date().toISOString():null;rendre();
  var r=await sb.from('taches').update({fait:v,fait_le:t.fait_le}).eq('id',id);if(r.error){t.fait=!v;rendre();toast('Échec : '+r.error.message)}else if(v)toast('Bien joué')}
 function go(p,x){if(p==='leads'&&x)S.filtre=x;page(p)}
@@ -855,7 +865,7 @@ function rProjet(){
  L=L.filter(function(l){return !l.bonus||mesBonus().indexOf(l.bonus)<0});
  $('p-projet').innerHTML='<div class="titre"><h2>Votre projet</h2><span class="doux pt">'+av.pct+' % terminé</span></div><div class="barre" style="margin-bottom:6px"><i style="width:'+Math.max(av.pct,4)+'%"></i></div>'+
   '<ol class="etapes">'+etapesDe(S.client).map(function(x,i){var s=etatEtape(x[0]),a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
-   return '<li class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
+   return '<li data-k="'+x[0]+'" class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
   (mesBonus().length?'<p class="etiq">Vos bonus</p>'+rBonus():'')+
   (L.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
    var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
@@ -938,7 +948,7 @@ function rContact(){var c=S.client;
   '<a class="btn wa" style="margin-top:16px" target="_blank" rel="noopener" href="https://wa.me/'+h(CFG.wa)+'">'+svg('wa')+'Écrire sur WhatsApp</a>'+
   '<div class="deux" style="margin-top:10px"><a class="btn l petit" href="tel:'+h(CFG.tel)+'">'+svg('tel')+'Appeler</a>'+
   (CFG.mail&&CFG.mail.indexOf('__')<0?'<a class="btn l petit" href="mailto:'+h(CFG.mail)+'">'+svg('mail')+'E-mail</a>':'')+'</div></div>'+
-  (c.prochain_rdv?'<p class="etiq">Prochain rendez-vous</p><div class="bloc"><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'')+'</div>':'')+
+  (c.prochain_rdv?'<p class="etiq">Prochain rendez-vous avec Glow Studio</p><div class="bloc"><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'')+'</div>':'')+
   '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>'}
 
 /* ---------- Appli installable ---------- */
@@ -1029,6 +1039,8 @@ window.ADMIN=(function(){
  function suiviFichiers(){$('x_fi').onchange=function(){var f=[].slice.call(this.files);$('x_n').textContent=f.length?f.length+' fichier'+(f.length>1?'s':'')+' : '+f.map(function(x){return x.name}).join(', '):''}}
  async function envoyerFichiers(cid,cat){var f=[].slice.call($('x_fi').files),m=[];if(!dansEspace())S.client={id:cid};
   for(var i=0;i<f.length;i++){toast('Envoi '+(i+1)+'/'+f.length+'…');var t=/^image\//.test(f[i].type)?'image':/^video\//.test(f[i].type)?'video':'fichier';m.push({p:await deposer(f[i],cat),t:t,n:f[i].name})}return m}
+ async function basculeTache(k,on){var c=S.client,ta=(c.taches_actives||[]).filter(function(x){return x!==k});if(on)ta.push(k);
+  var r=await sb.from('clients').update({taches_actives:ta}).eq('id',c.id).select('taches_actives').single();if(r.error)return toast('Échec : '+r.error.message);c.taches_actives=r.data.taches_actives;rendre();toast(on?'Tâche affichée au client':'Tâche masquée')}
  function ajoutTache(id){S.dlg=true;
   ouvrirF('<div class="fh"><h2>Ajouter une tâche</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Une action concrète pour le client. Il la coche quand c’est fait.</p>'+
    champ('t_titre','La tâche (ex. : Envoyer 10 photos de chantiers)')+champ('t_det','Précision (facultatif)')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
@@ -1097,7 +1109,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ return {basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
