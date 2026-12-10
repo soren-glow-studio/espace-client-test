@@ -289,6 +289,8 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .deco svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2}
 .lien-btn{background:none;border:0;color:var(--clair);font:inherit;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px}
 .lien-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.stsel{appearance:none;-webkit-appearance:none;font-weight:600;padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fb0ff' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+.stsel option{background:#121726;color:#f4f6fb}
 </style>
 </head>
 <body>
@@ -600,8 +602,8 @@ function rFiche(){
   '<a class="rond'+(l.email?'':' off')+'" href="mailto:'+h(l.email||'')+'" onclick="trace(\''+l.id+'\',\'email\')"><span>'+svg('mail')+'</span>E-mail</a></div>';
  html+='<div class="maj"><div class="maj-t"><h3>Mettre à jour ce contact</h3><span class="oblig">* obligatoire</span></div>'+
   (passe?'<p class="aide">Le RDV du '+h(minus(quandF(l.rdv_le)))+' est passé : choisissez le résultat.</p>':'')+
-  '<label class="ch">1. Statut <em>*</em></label><div class="statuts">'+CHOIX.map(function(k){
-   return '<button class="stb'+(S.choix===k?' on':'')+'" data-k="'+k+'" onclick="choisir(\''+k+'\')"><span class="st s-'+k+'"></span>'+ST[k]+(l.statut===k?'<small>actuel</small>':'')+'</button>'}).join('')+'</div>'+
+  '<label class="ch">1. Statut <em>*</em></label><select id="stsel" class="stsel" onchange="choisir(this.value)"><option value=""'+(S.choix?'':' selected')+' disabled>Choisir le statut…</option>'+CHOIX.map(function(k){
+   return '<option value="'+k+'"'+(S.choix===k?' selected':'')+'>'+ST[k]+(l.statut===k?' (actuel)':'')+'</option>'}).join('')+'</select>'+
   '<div id="extra">'+extra(S.choix,l)+'</div>'+
   '<label class="ch">2. Note <em>*</em></label><textarea id="note" placeholder="Ce qu’il a dit, ce qui est prévu… (ex. : maison de 120 m², rappeler après 18 h)"></textarea>'+
   '<div class="err" id="er"></div><button class="btn" id="ok" onclick="enregistrer()">Enregistrer</button></div>';
@@ -637,7 +639,7 @@ function extra(k,l){var d=new Date();
  if(k==='devis_envoye')return '<div class="sous-ch"><label class="ch">Montant du devis (€ TTC, facultatif)</label><input id="mt" type="number" inputmode="decimal" min="0" step="1" value="'+h(l.montant||'')+'" placeholder="Ex. : 12500"></div>';
  return ''}
 function choisir(k){var l=S.leads.find(function(x){return x.id===S.ouvert});S.choix=k;
- document.querySelectorAll('.stb').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
+ if($('stsel'))$('stsel').value=k;
  $('extra').innerHTML=extra(k,l);if($('fi'))$('fi').onchange=function(){$('fn').textContent=this.files[0]?this.files[0].name:''};
  if($('er'))$('er').textContent=''}
 function rapp(o){var d=new Date();if(o==='1')d.setHours(d.getHours()+1);if(o==='s')d.setHours(18,0,0,0);if(o==='d'){d.setDate(d.getDate()+1);d.setHours(10,0,0,0)}$('dt').value=locVal(d)}
