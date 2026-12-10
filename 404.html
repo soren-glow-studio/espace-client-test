@@ -291,6 +291,35 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .lien-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .stsel{appearance:none;-webkit-appearance:none;font-weight:600;padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fb0ff' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
 .stsel option{background:#121726;color:#f4f6fb}
+/* Tuto en images */
+.tuto{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.t-et{background:#141a2a;border:1px solid var(--bord2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.t-tx{display:flex;gap:12px;align-items:flex-start}.t-tx b{display:block;font-size:15px}.t-tx p{margin:3px 0 0;color:var(--doux);font-size:13.5px;line-height:1.4}
+.t-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bleu);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.mock{position:relative;margin:0 auto;width:220px;min-height:150px;border-radius:26px;border:6px solid #2a3042;background:#f2f3f7;color:#111;padding:12px 10px;display:flex;flex-direction:column;gap:8px;font-size:11.5px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.mock .m-url{background:#e3e5ec;border-radius:10px;padding:7px 10px;text-align:center;color:#333;display:flex;justify-content:center;gap:6px;align-items:center}
+.mock .m-url.a{justify-content:space-between;text-align:left}
+.mock .m-page{flex:1;min-height:46px;border-radius:10px;background:repeating-linear-gradient(#fff 0 10px,#e9ebf1 10px 14px)}
+.mock .m-barre{display:flex;justify-content:space-around;align-items:center;color:#1a73e8;font-size:18px;padding:4px 0}
+.mock .m-barre span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+.mock .m-feuille,.mock .m-menu{background:#fff;border-radius:14px;overflow:hidden}
+.mock .m-menu{align-self:flex-end;width:80%;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.mock .m-li{padding:9px 12px;border-bottom:1px solid #eceef3;display:flex;justify-content:space-between;align-items:center}
+.mock .m-haut{display:flex;justify-content:space-between;align-items:center;color:#1a73e8}.mock .m-haut b{color:#111}
+.mock .m-ajout{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px}
+.mock .m-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;padding:8px 4px 0;background:linear-gradient(160deg,#6a8cff,#b06ad8);margin:-12px -10px 0;padding:16px 12px 6px}
+.mock .m-grille .m-ic{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.55)}
+.mock .m-nom{text-align:center;margin:-4px -10px -12px;padding:2px 0 12px;background:linear-gradient(160deg,#8b7ae6,#b06ad8);color:#fff;font-weight:600}
+.mock .m-ic.glow{width:38px;height:38px;border-radius:10px;background:#0b1020;display:grid;place-items:center}.mock .m-ic.glow svg{width:22px;height:22px;stroke:none}
+.mock .rond{border-radius:12px}
+.mock .m-carte{background:#fff;border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;font-weight:600;color:#1a3fd0}
+.mock .m-alerte{background:rgba(250,250,252,.97);border-radius:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);overflow:hidden}
+.mock .m-alerte b{display:block;padding:10px 10px 8px;font-size:11.5px}
+.mock .m-alerte div{display:flex;border-top:1px solid #e2e4ea}.mock .m-alerte div span{flex:1;padding:8px;color:#1a73e8}
+.mock .hl{position:relative;outline:3px solid #f59e0b;outline-offset:2px;border-radius:10px;animation:tutoPulse 1.6s ease-in-out infinite}
+.mock .m-barre .hl{border-radius:50%}
+@keyframes tutoPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
 </style>
 </head>
 <body>
@@ -525,7 +554,7 @@ function rAccueil(){
  if(!S.onb.termine)act.push(['edit','p',0,'Questionnaire de lancement','Étape '+Math.min(S.onb.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',"ouvrirOnb()"]);
  var al=etatAlertes();
  if(al==='proposer')act.push(['cloche','b',0,'Activer les alertes nouveaux contacts','Prévenu sur ce téléphone dès qu’un contact arrive.','activerAlertes()']);
- if(al==='ios')act.push(['cloche','b',0,'Recevoir les alertes sur iPhone','Touchez Partager puis « Sur l’écran d’accueil », puis ouvrez l’appli depuis l’icône.',null]);
+ if(al==='ios')act.push(['cloche','b',0,'Recevoir les alertes sur iPhone','2 minutes, une seule fois. Voir le tuto en images.','ouvrirTuto(\'ios\')']);
  if(c.a_faire)act.push(['info','v',0,'À faire de votre côté',c.a_faire,null]);
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
@@ -566,6 +595,39 @@ function exporter(){
  a.download='contacts-'+(S.client.slug||'glow').split('-').slice(0,-1).join('-')+'-'+new Date().toISOString().slice(0,10)+'.csv';
  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast(S.leads.length+' contacts exportés')}
 
+/* ---------- Tuto en images : recevoir les alertes comme une appli ---------- */
+var TI={partage:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',plusc:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+ pts:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',pts3:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
+function mApp(){return '<span class="m-ic glow">'+LOGO+'</span>'}
+var TUTO={
+ ios:[
+  ['Ouvrez votre espace dans Safari','Le navigateur avec la boussole bleue. Pas Chrome, pas Gmail.',
+   '<div class="m-url hl">client.glow-studio-design.fr</div><div class="m-page"></div><div class="m-barre"><span>‹</span><span>›</span><span>'+TI.partage+'</span><span>'+TI.pts3+'</span></div>'],
+  ['Touchez Partager','Le carré avec la flèche vers le haut, en bas de l’écran. Si vous ne le voyez pas : touchez ••• puis Partager.',
+   '<div class="m-url">client.glow-studio-design.fr</div><div class="m-page"></div><div class="m-barre"><span>‹</span><span>›</span><span class="hl">'+TI.partage+'</span><span>'+TI.pts3+'</span></div>'],
+  ['Touchez « Sur l’écran d’accueil »','Faites défiler la liste vers le bas si besoin.',
+   '<div class="m-feuille"><div class="m-li">Copier</div><div class="m-li">Ajouter aux favoris</div><div class="m-li hl">Sur l’écran d’accueil'+TI.plusc+'</div><div class="m-li">Imprimer</div></div>'],
+  ['Touchez « Ajouter »','En haut à droite. L’icône Glow Studio apparaît sur votre téléphone.',
+   '<div class="m-haut"><span>Annuler</span><b>Écran d’accueil</b><span class="hl">Ajouter</span></div><div class="m-ajout">'+mApp()+'<span>Glow Studio</span></div>'],
+  ['Ouvrez l’appli depuis l’icône','À partir de maintenant, passez toujours par cette icône, comme une vraie appli.',
+   '<div class="m-grille"><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="hl rond">'+mApp()+'</span><span class="m-ic"></span><span class="m-ic"></span></div><div class="m-nom">Glow Studio</div>'],
+  ['Touchez « Activer les alertes », puis « Autoriser »','C’est tout. Chaque nouveau contact sonne sur votre téléphone, même appli fermée.',
+   '<div class="m-carte hl">'+svg('cloche')+'Activer les alertes</div><div class="m-alerte"><b>« Glow Studio » souhaite vous envoyer des notifications</b><div><span>Refuser</span><span class="hl">Autoriser</span></div></div>']],
+ android:[
+  ['Ouvrez votre espace dans Chrome','Le navigateur rond rouge, jaune, vert et bleu.',
+   '<div class="m-url a">client.glow-studio-design.fr<span class="hl">'+TI.pts+'</span></div><div class="m-page"></div>'],
+  ['Touchez les 3 points, puis « Ajouter à l’écran d’accueil »','Parfois écrit « Installer l’application ». Puis touchez « Installer ».',
+   '<div class="m-url a">client.glow-studio-design.fr<span>'+TI.pts+'</span></div><div class="m-menu"><div class="m-li">Nouvel onglet</div><div class="m-li">Partager</div><div class="m-li hl">Ajouter à l’écran d’accueil</div><div class="m-li">Paramètres</div></div>'],
+  ['Ouvrez l’appli depuis l’icône','L’icône Glow Studio est sur votre écran d’accueil.',
+   '<div class="m-grille"><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="hl rond">'+mApp()+'</span><span class="m-ic"></span><span class="m-ic"></span></div><div class="m-nom">Glow Studio</div>'],
+  ['Touchez « Activer les alertes », puis « Autoriser »','C’est tout. Chaque nouveau contact sonne sur votre téléphone.',
+   '<div class="m-carte hl">'+svg('cloche')+'Activer les alertes</div><div class="m-alerte"><b>Autoriser Glow Studio à vous envoyer des notifications ?</b><div><span>Ne pas autoriser</span><span class="hl">Autoriser</span></div></div>']]};
+function ouvrirTuto(os){os=os||(/Android/i.test(navigator.userAgent)?'android':'ios');S.ouvert=null;S.dlg=true;
+ ouvrir('<div class="fh"><h2>Recevoir les alertes</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt">Comme une vraie appli : une notification à chaque nouveau contact. 2 minutes, une seule fois.</p>'+
+  '<div class="puces" style="margin:14px 0 4px"><button class="puce'+(os==='ios'?' on':'')+'" onclick="ouvrirTuto(\'ios\')">iPhone</button><button class="puce'+(os==='android'?' on':'')+'" onclick="ouvrirTuto(\'android\')">Android</button></div>'+
+  '<div class="tuto">'+TUTO[os].map(function(e,i){return '<div class="t-et"><div class="t-tx"><span class="t-n">'+(i+1)+'</span><div><b>'+e[0]+'</b><p>'+e[1]+'</p></div></div><div class="mock">'+e[2]+'</div></div>'}).join('')+'</div>'+
+  (etatAlertes()==='proposer'?'<button class="btn" style="margin-top:16px" onclick="activerAlertes().then(fermer)">'+svg('cloche')+'Activer les alertes maintenant</button>':''))}
+
 /* ---------- Paramètres ---------- */
 function ouvrirParams(){S.ouvert=null;S.dlg=true;var al=etatAlertes();
  ouvrir('<div class="fh"><h2>Paramètres</h2><button class="x" onclick="fermer()">×</button></div>'+
@@ -573,7 +635,7 @@ function ouvrirParams(){S.ouvert=null;S.dlg=true;var al=etatAlertes();
   '<p class="etiq">Changer de mot de passe</p><div class="bloc"><label class="ch" style="margin-top:0">Nouveau mot de passe (8 caractères min.)</label><input id="pm1" type="password" autocomplete="new-password">'+
   '<label class="ch">Confirmez</label><input id="pm2" type="password" autocomplete="new-password"><div class="err" id="er"></div><button class="btn" style="margin-top:12px" onclick="changerMdp()">Enregistrer le mot de passe</button></div>'+
   '<p class="etiq">Alertes nouveaux contacts</p><div class="bloc"><p class="pt">'+(al==='ok'?'Activées sur cet appareil.':al==='bloque'?'Bloquées : autorisez les notifications dans les réglages du navigateur.':al==='ios'?'Sur iPhone : touchez Partager puis « Sur l’écran d’accueil », puis ouvrez l’appli depuis l’icône.':al==='proposer'?'Pas encore activées sur cet appareil.':'Non disponibles sur ce navigateur. Vous recevez quand même un e-mail.')+'</p>'+
-  (al==='proposer'?'<button class="btn l petit" style="margin-top:10px" onclick="activerAlertes().then(ouvrirParams)">'+svg('cloche')+'Activer sur cet appareil</button>':'')+'</div>'+
+  (al==='proposer'?'<button class="btn l petit" style="margin-top:10px" onclick="activerAlertes().then(ouvrirParams)">'+svg('cloche')+'Activer sur cet appareil</button>':'')+'<button class="btn l petit" style="margin-top:10px" onclick="ouvrirTuto()">'+svg('play')+'Voir le tuto en images</button></div>'+
   '<button class="deco" style="margin-top:22px" onclick="sortir()">Se déconnecter</button>')}
 async function changerMdp(){var a=$('pm1').value,b=$('pm2').value;$('er').textContent='';
  if(a.length<8)return $('er').textContent='8 caractères minimum.';if(a!==b)return $('er').textContent='Les deux mots de passe sont différents.';
