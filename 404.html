@@ -286,6 +286,9 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .adm-lien{background:none;border:0;color:#fbbf24;font-size:12.5px;font-weight:600;padding:4px 0;cursor:pointer}
 .adm-liens{display:flex;gap:16px;margin-top:8px}
 .liste .adm-lien{display:block;margin:-4px 0 6px auto}
+.deco svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2}
+.lien-btn{background:none;border:0;color:var(--clair);font:inherit;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px}
+.lien-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 </style>
 </head>
 <body>
@@ -299,6 +302,7 @@ var G='M334 204H690L779 358H423L334 512L423 666H245L156 512ZM512 512H868L690 820
 var LOGO='<svg class="g" viewBox="156 204 712 616" aria-hidden="true"><path fill="#fff" d="'+G+'"/></svg>';
 var FOND='<svg class="fond" viewBox="0 0 880 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" fill-opacity=".035" stroke="#9db6ff" stroke-opacity=".18" stroke-width="2.5"><path transform="translate(-170 -130) scale(.42)" d="'+G+'"/><path transform="translate(1050 430) rotate(180) scale(.42)" d="'+G+'"/></g></svg>';
 var IC={
+ reglages:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  accueil:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
  leads:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 11l2 2 4-4"/>',
  agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -528,7 +532,7 @@ function rAccueil(){
   (prochains.length?'<p class="etiq">Prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+
   '<p class="etiq">Votre projet</p><button class="bloc jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
   (c.prochain_rdv?'<div class="bloc" style="margin-top:10px"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b style="display:block;margin-top:4px">'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+
-  '<button class="deco" onclick="sortir()">Se déconnecter</button>';
+  '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>';
 }
 function go(p,x){if(p==='leads'&&x)S.filtre=x;page(p)}
 function carteRdv(l){var d=D(l.rdv_le);return '<button class="rdv" onclick="ouvrirLead(\''+l.id+'\')"><span class="h">'+h(heure(d).replace(' h ',':'))+'</span><span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="doux">'+h(jourTxt(d))+(l.rdv_adresse||l.ville?' · '+h(l.rdv_adresse||l.ville):'')+'</span></span>'+CHEV+'</button>'}
@@ -539,7 +543,7 @@ function rLeads(){
  var liste=S.leads.filter(function(l){return !f[2]||f[2].indexOf(l.statut)>=0});
  if(f[0]==='rdv')liste.sort(function(a,b){return D(a.rdv_le||0)-D(b.rdv_le||0)});
  if(f[0]==='a_rappeler')liste.sort(function(a,b){return D(a.rappel_le||0)-D(b.rappel_le||0)});
- $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total</span></div><div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
+ $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div><div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
   return '<button class="puce'+(x[0]===f[0]?' on':'')+'" onclick="S.filtre=\''+x[0]+'\';rLeads()">'+x[1]+'<i>'+n+'</i></button>'}).join('')+'</div>'+
   (liste.length?'<div class="liste">'+liste.map(carteLead).join('')+'</div>':'<div class="vide"><b>Aucun contact ici</b>'+(f[0]==='a_appeler'?'Les nouveaux contacts arrivent ici automatiquement.':'')+'</div>');
 }
@@ -548,6 +552,30 @@ function carteLead(l){
  return '<div class="lead'+(l.statut==='a_appeler'?' neuf':'')+'" role="button" onclick="ouvrirLead(\''+l.id+'\')">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="m">'+h(sous)+'</span><span class="st s-'+l.statut+'">'+h(stLab(l))+'</span></span>'+
   (l.telephone?'<a class="tel" href="tel:'+h(telNum(l.telephone))+'" onclick="event.stopPropagation();trace(\''+l.id+'\',\'appel\')" aria-label="Appeler">'+svg('tel')+'</a>':CHEV)+'</div>';
 }
+/* ---------- Export des contacts (Excel) ---------- */
+function exporter(){
+ var cel=function(v){v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ var dt=function(x){return x?new Date(x).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):''};
+ var rep=function(r){if(!r)return '';if(Array.isArray(r))return r.map(function(x){return typeof x==='object'?Object.values(x).join(' : '):x}).join(' | ');if(typeof r==='object')return Object.keys(r).map(function(k){return k+' : '+r[k]}).join(' | ');return r};
+ var L=[['Reçu le','Nom','Téléphone','E-mail','Ville','Code postal','Statut','Rappel','RDV','Adresse du RDV','Montant (€)','Notes','Pub','Réponses au formulaire']];
+ S.leads.forEach(function(l){L.push([dt(l.recu_le),l.nom,l.telephone,l.email,l.ville,l.code_postal,stLab(l),dt(l.rappel_le),dt(l.rdv_le),l.rdv_adresse,l.montant,l.notes,l.pub,rep(l.reponses)])});
+ var csv='﻿'+L.map(function(r){return r.map(cel).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.download='contacts-'+(S.client.slug||'glow').split('-').slice(0,-1).join('-')+'-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast(S.leads.length+' contacts exportés')}
+
+/* ---------- Paramètres ---------- */
+function ouvrirParams(){S.ouvert=null;S.dlg=true;var al=etatAlertes();
+ ouvrir('<div class="fh"><h2>Paramètres</h2><button class="x" onclick="fermer()">×</button></div>'+
+  '<p class="etiq">Votre compte</p><div class="bloc infos"><div class="info"><span>E-mail de connexion</span><span>'+h(S.user&&S.user.email||'')+'</span></div></div>'+
+  '<p class="etiq">Changer de mot de passe</p><div class="bloc"><label class="ch" style="margin-top:0">Nouveau mot de passe (8 caractères min.)</label><input id="pm1" type="password" autocomplete="new-password">'+
+  '<label class="ch">Confirmez</label><input id="pm2" type="password" autocomplete="new-password"><div class="err" id="er"></div><button class="btn" style="margin-top:12px" onclick="changerMdp()">Enregistrer le mot de passe</button></div>'+
+  '<p class="etiq">Alertes nouveaux contacts</p><div class="bloc"><p class="pt">'+(al==='ok'?'Activées sur cet appareil.':al==='bloque'?'Bloquées : autorisez les notifications dans les réglages du navigateur.':al==='ios'?'Sur iPhone : touchez Partager puis « Sur l’écran d’accueil », puis ouvrez l’appli depuis l’icône.':al==='proposer'?'Pas encore activées sur cet appareil.':'Non disponibles sur ce navigateur. Vous recevez quand même un e-mail.')+'</p>'+
+  (al==='proposer'?'<button class="btn l petit" style="margin-top:10px" onclick="activerAlertes().then(ouvrirParams)">'+svg('cloche')+'Activer sur cet appareil</button>':'')+'</div>'+
+  '<button class="deco" style="margin-top:22px" onclick="sortir()">Se déconnecter</button>')}
+async function changerMdp(){var a=$('pm1').value,b=$('pm2').value;$('er').textContent='';
+ if(a.length<8)return $('er').textContent='8 caractères minimum.';if(a!==b)return $('er').textContent='Les deux mots de passe sont différents.';
+ var r=await sb.auth.updateUser({password:a});if(r.error)return $('er').textContent=r.error.message;toast('Mot de passe changé');fermer()}
 function trace(id,type){var l=S.leads.find(function(x){return x.id===id});if(!l)return;
  sb.from('activites').insert({lead_id:id,client_id:l.client_id,type:type}).then(function(){if(S.ouvert===id)chargerActs(id)});
  if(type==='appel'&&l.statut==='a_appeler')setTimeout(function(){if(!S.ouvert)ouvrirLead(id)},800)}
@@ -754,7 +782,7 @@ function rContact(){var c=S.client;
   '<div class="deux" style="margin-top:10px"><a class="btn l petit" href="tel:'+h(CFG.tel)+'">'+svg('tel')+'Appeler</a>'+
   (CFG.mail&&CFG.mail.indexOf('__')<0?'<a class="btn l petit" href="mailto:'+h(CFG.mail)+'">'+svg('mail')+'E-mail</a>':'')+'</div></div>'+
   (c.prochain_rdv?'<p class="etiq">Prochain rendez-vous</p><div class="bloc"><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'')+'</div>':'')+
-  '<button class="deco" onclick="sortir()">Se déconnecter</button>'}
+  '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>'}
 
 /* ---------- Appli installable ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register(CFG.base+'sw.js').catch(function(){});
