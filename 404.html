@@ -320,6 +320,30 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .mock .hl{position:relative;outline:3px solid #f59e0b;outline-offset:2px;border-radius:10px;animation:tutoPulse 1.6s ease-in-out infinite}
 .mock .m-barre .hl{border-radius:50%}
 @keyframes tutoPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+/* Médias : image, vidéo, carrousel */
+.media img,.media video,.car-it img,.car-it video{width:100%;border-radius:14px;display:block;background:#0b0f1a;max-height:70vh;object-fit:contain}
+.media{margin-top:12px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;margin-top:12px;border-radius:14px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car-it{flex:0 0 100%;scroll-snap-align:center}
+.car-pts{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px}
+.car-pts i{width:7px;height:7px;border-radius:50%;background:var(--bord2)}.car-pts i.on{background:var(--clair)}
+.car-pts span{margin-left:8px;font-size:12px;color:var(--doux)}
+/* Bonus offerts */
+.bonus{margin:14px 0 4px;border-radius:20px;padding:14px;background:linear-gradient(145deg,rgba(245,158,11,.16),rgba(77,124,255,.10));border:1px solid rgba(245,158,11,.45);box-shadow:0 10px 30px rgba(245,158,11,.08)}
+.bonus-t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.bonus-t span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.bonus-t svg{width:20px;height:20px;fill:none;stroke:#fbbf24;stroke-width:2}
+.bonus-t b{color:#fbbf24;font-size:14px;white-space:nowrap}
+.bonus-it{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:rgba(10,14,25,.55);border:1px solid var(--bord2);border-radius:14px;padding:12px;margin-top:8px;color:inherit;font:inherit;cursor:pointer}
+.bonus-it .tx b{display:block;font-size:14.5px}.bonus-it .tx span{display:block;color:var(--doux);font-size:12.5px;margin-top:2px}
+.bonus-it .prix{display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:1px}
+.bonus-it s{color:var(--doux);font-size:12px}.bonus-it em{font-style:normal;font-weight:800;color:#34d399;font-size:14px}
+.bonus-it small{font-size:11px;color:var(--doux)}.bonus-it small.pret{color:#34d399}
+.bchoix{display:flex;flex-direction:column;gap:8px}
+.bchk{display:flex;gap:10px;align-items:center;border:1px solid var(--bord2);border-radius:12px;padding:10px 12px;cursor:pointer}
+.bchk input{width:20px;height:20px;flex:none;box-shadow:none}
+.bchk b{display:block;font-size:14px}.bchk small{color:var(--doux);font-size:12px}
 </style>
 </head>
 <body>
@@ -333,6 +357,7 @@ var G='M334 204H690L779 358H423L334 512L423 666H245L156 512ZM512 512H868L690 820
 var LOGO='<svg class="g" viewBox="156 204 712 616" aria-hidden="true"><path fill="#fff" d="'+G+'"/></svg>';
 var FOND='<svg class="fond" viewBox="0 0 880 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" fill-opacity=".035" stroke="#9db6ff" stroke-opacity=".18" stroke-width="2.5"><path transform="translate(-170 -130) scale(.42)" d="'+G+'"/><path transform="translate(1050 430) rotate(180) scale(.42)" d="'+G+'"/></g></svg>';
 var IC={
+ cadeau:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5"/>',
  reglages:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  accueil:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
  leads:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 11l2 2 4-4"/>',
@@ -558,6 +583,7 @@ function rAccueil(){
  if(c.a_faire)act.push(['info','v',0,'À faire de votre côté',c.a_faire,null]);
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
+  rBonus(true)+
   (act.length?'<div class="liste">'+act.map(function(a){return '<button class="action"'+(a[5]?' onclick="'+a[5]+'"':'')+'><span class="ic '+a[1]+'">'+svg(a[0])+(a[2]?'<i>'+a[2]+'</i>':'')+'</span><span class="tx"><b>'+h(a[3])+'</b><span>'+h(a[4])+'</span></span>'+(a[5]?CHEV:'')+'</button>'}).join('')+'</div>':'')+
   '<p class="etiq">Ce mois-ci</p><div class="chiffres"><div><b>'+mois.length+'</b><span>contacts reçus</span></div><div><b>'+rdvs.filter(function(l){return D(l.rdv_le)>=deb}).length+'</b><span>RDV obtenus</span></div><div><b>'+ventes.filter(function(l){return D(l.maj)>=deb}).length+'</b><span>ventes</span></div></div>'+
   (prochains.length?'<p class="etiq">Prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+
@@ -758,8 +784,18 @@ function rAgenda(){
 }
 
 /* ---------- Projet : une seule frise, l'action dans chaque étape ---------- */
-function scripts(){return S.pubs.filter(function(p){return !p.video_path&&!p.video_url})}
-function videos(){return S.pubs.filter(function(p){return p.video_path||p.video_url})}
+function scripts(){return S.pubs.filter(function(p){return p.type==='script'})}
+function videos(){return S.pubs.filter(function(p){return p.type!=='script'})}
+/* Médias : image, vidéo, carrousel, fichiers */
+function rMedias(M){M=(M||[]).slice();if(!M.length)return '';var vis=M.filter(function(m){return m.t!=='fichier'}),fic=M.filter(function(m){return m.t==='fichier'});
+ var un=function(m){return m.t==='image'?'<img data-i="'+h(m.p)+'" alt="">':'<video controls playsinline preload="metadata" data-v="'+h(m.p)+'"></video>'};
+ var html='';
+ if(vis.length===1)html+='<div class="media">'+un(vis[0])+'</div>';
+ if(vis.length>1)html+='<div class="car" onscroll="carPos(this)">'+vis.map(function(m){return '<div class="car-it">'+un(m)+'</div>'}).join('')+'</div><div class="car-pts">'+vis.map(function(m,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'<span>1/'+vis.length+'</span></div>';
+ if(fic.length)html+='<div class="pile" style="margin-top:10px">'+fic.map(function(m){return '<button class="btn l petit" onclick="voirFichier(\''+h(m.p)+'\')">'+svg('doc')+h(m.n||'Ouvrir le fichier')+'</button>'}).join('')+'</div>';
+ return html}
+function carPos(el){var n=el.children.length,i=Math.round(el.scrollLeft/el.clientWidth);var d=el.nextElementSibling;if(!d)return;d.querySelectorAll('i').forEach(function(x,k){x.classList.toggle('on',k===i)});d.querySelector('span').textContent=(i+1)+'/'+n}
+function chargerMedias(){chargerVideos();chargerVignettes()}
 function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filter(function(p){return p.statut==='a_valider'}).length;
  return '<button class="btn '+(a?'':'l ')+'petit" onclick="ouvrirPubs(\''+type+'\')">'+svg(type==='video'?'video':'doc')+(a?a+' '+nom+(a>1?'s':'')+' à valider':'Voir les '+nom+'s')+'</button>'}
 function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="'+js+'">'+svg('plus')+txt+'</button>':''}
@@ -767,33 +803,46 @@ function actionEtape(k,s){var c=S.client,o=S.onb;
  if(k==='questionnaire'){if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
   return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le questionnaire')+'</button>'}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
- if(k==='tournage')return boutonPubs(videos(),'video','vidéo')+adm('Ajouter une vidéo',"ADMIN.ajoutPub(S.client.id,'video')");
+ if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
  if((k==='onboarding'||k==='appel_lancement')&&s==='cours'&&c.prochain_rdv)return '<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'');
  return ''}
 function rProjet(){
  var e=S.client.etapes||{},av=avancement(),lab={fait:'Terminé',cours:'En cours',attente:'À venir'},L=S.livrables,F=S.formations;
+ L=L.filter(function(l){return !l.bonus||mesBonus().indexOf(l.bonus)<0});
  $('p-projet').innerHTML='<div class="titre"><h2>Votre projet</h2><span class="doux pt">'+av.pct+' % terminé</span></div><div class="barre" style="margin-bottom:6px"><i style="width:'+Math.max(av.pct,4)+'%"></i></div>'+
   '<ol class="etapes">'+ETAPES.map(function(x,i){var s=e[x[0]]||'attente',a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
    return '<li class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
-  (L.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var ok=l.url||l.fichier_path;
-   var clic=l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
-   return '<a class="action" '+clic+'>'+ico(l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')}).join('')+'</div>'+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)'):'')+
+  (mesBonus().length?'<p class="etiq">Vos bonus</p>'+rBonus():'')+
+  (L.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
+   var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
+   return '<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')}).join('')+'</div>'+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)'):'')+
   (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){var tx=ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV;
    return f.video_path?'<button class="action" onclick="voirFichier(\''+h(f.video_path)+'\')">'+tx+'</button>':'<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+tx+'</a>'}).join('')+'</div>':'');
 }
+
+/* ---------- Bonus offerts ---------- */
+var BONUS={charte:['Charte graphique',650,'Logo, couleurs et typographies de votre marque.'],site:['Site internet',1400,'Votre site professionnel, prêt à recevoir vos clients.']};
+function mesBonus(){return (S.client.bonus||[]).filter(function(k){return BONUS[k]})}
+function rBonus(court){var B=mesBonus();if(!B.length)return '';var tot=B.reduce(function(a,k){return a+BONUS[k][1]},0);
+ return '<div class="bonus"><div class="bonus-t"><span>'+svg('cadeau')+'Vos bonus offerts</span><b>'+tot.toLocaleString('fr-FR')+' € offerts</b></div>'+B.map(function(k){var b=BONUS[k],l=S.livrables.find(function(x){return x.bonus===k});
+  return '<button class="bonus-it" onclick="'+(l?"ouvrirBonus('"+l.id+"')":"go('projet')")+'"><span class="tx"><b>'+b[0]+'</b>'+(court?'':'<span>'+b[2]+'</span>')+'</span><span class="prix"><s>'+b[1].toLocaleString('fr-FR')+' €</s><em>Offert</em><small class="'+(l?'pret':'')+'">'+(l?'Disponible':'En préparation')+'</small></span></button>'}).join('')+'</div>'}
+function ouvrirBonus(id){var l=S.livrables.find(function(x){return x.id===id});if(!l)return;if((l.medias||[]).length)return ouvrirLivrable(id);if(l.url)return window.open(l.url,'_blank','noopener');if(l.fichier_path)return voirFichier(l.fichier_path)}
+function ouvrirLivrable(id){var l=S.livrables.find(function(x){return x.id===id});if(!l)return;S.ouvert=null;S.dlg=true;
+ ouvrir('<div class="fh"><h2>'+h(l.titre)+'</h2><button class="x" onclick="fermer()">×</button></div>'+(l.detail?'<p class="doux pt">'+h(l.detail)+'</p>':'')+
+  '<div style="margin-top:14px">'+rMedias(l.medias)+'</div>'+(l.url?'<a class="btn" style="margin-top:14px" target="_blank" rel="noopener" href="'+u(l.url)+'">'+svg('lien')+'Ouvrir le lien</a>':''));chargerMedias()}
 
 /* ---------- Publicités à valider (fenêtre) ---------- */
 function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.pubType=type||S.pubType;rPubsF()}
 function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
  var lab={a_valider:['À valider','s-nouveau'],validee:['Validée','s-vendu'],a_modifier:['Modifications demandées','s-nrp']};
- ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos vidéos':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+
+ ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos créations':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+
   '<div class="pile" style="margin-top:14px">'+liste.map(function(p){return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
-  (p.video_path?'<video controls playsinline preload="metadata" data-v="'+h(p.video_path)+'"></video>':p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Voir la vidéo</a>':'')+
+  rMedias((p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(p.medias||[]))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
   (p.script?'<div class="script">'+h(p.script)+'</div>':'')+
   (p.commentaire?'<p class="pt" style="margin-top:10px"><span class="doux">Votre demande :</span> '+h(p.commentaire)+'</p>':'')+
   (S.admin?'<div class="adm-liens"><button class="adm-lien" onclick="ADMIN.modifPub(\''+p.id+'\')">Modifier</button><button class="adm-lien" onclick="ADMIN.suppr(\'pubs\',\''+p.id+'\')">Retirer</button></div>':'')+
   (p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>':'')+'</div>'}).join('')+'</div>');
- chargerVideos()}
+ chargerMedias()}
 async function chargerVideos(){document.querySelectorAll('video[data-v]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.v);if(x)v.src=x}})}
 function avisPub(id,ok){
  if(ok)return envoyerAvis(id,true,'');
@@ -885,16 +934,19 @@ window.ADMIN=(function(){
 
  function champ(id,lab,val,type,aide){return '<label class="ch">'+lab+'</label>'+(type==='area'?'<textarea id="'+id+'">'+h(val||'')+'</textarea>':'<input id="'+id+'" type="'+(type||'text')+'" value="'+h(val||'')+'">')+(aide?'<p class="doux pt" style="margin-top:4px">'+aide+'</p>':'')}
 
+ var BONUS=[['charte','Charte graphique',650],['site','Site internet',1400]];
+ function choixBonus(pre,sel){sel=sel||[];return '<label class="ch">Bonus offerts à ce client ?</label><div class="bchoix">'+BONUS.map(function(b){return '<label class="bchk"><input type="checkbox" id="'+pre+b[0]+'"'+(sel.indexOf(b[0])>=0?' checked':'')+'><span><b>'+b[1]+'</b><small>valeur '+b[2].toLocaleString('fr-FR')+' €</small></span></label>'}).join('')+'</div><p class="doux pt">Ne cochez rien s’il a déjà un site et une charte.</p>'}
+ function lireBonus(pre){return BONUS.filter(function(b){return $(pre+b[0])&&$(pre+b[0]).checked}).map(function(b){return b[0]})}
  function nouveau(){S.dlg=true;A.ouvert=null;
   ouvrirF('<div class="fh"><h2>Nouveau client</h2><button class="x" onclick="fermer()">×</button></div>'+
   champ('a_ent','Entreprise')+champ('a_con','Nom du contact (ex. : M. Dupont)')+champ('a_mail','E-mail du client','','email')+champ('a_tel','Téléphone','','tel')+
-  champ('a_sheet','Lien du Google Sheet des leads','','text','Le Sheet doit être partagé avec team.glow.studio@gmail.com.')+
+  champ('a_sheet','Lien du Google Sheet des leads','','text','Le Sheet doit être partagé avec team.glow.studio@gmail.com.')+choixBonus('a_b_')+
   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Créer l’espace</button>');
   $('ok').onclick=async function(){var e=$('a_ent').value.trim();if(!e)return $('er').textContent='Indiquez l’entreprise.';
    var sh=$('a_sheet').value.trim(),sid=sh?sheetId(sh):null;if(sh&&!sid)return $('er').textContent='Lien du Google Sheet non reconnu.';
    $('ok').disabled=true;
    var r=await sb.from('clients').insert({entreprise:e,contact:$('a_con').value.trim()||null,email:$('a_mail').value.trim()||null,telephone:$('a_tel').value.trim()||null,
-    sheet_id:sid,slug:slugif(e)+'-'+alea(6),etapes:{}}).select().single();
+    sheet_id:sid,slug:slugif(e)+'-'+alea(6),etapes:{},bonus:lireBonus('a_b_')}).select().single();
    if(r.error){$('ok').disabled=false;return $('er').textContent=r.error.message}
    A.clients.unshift(r.data);fermer();toast('Espace créé');fiche(r.data.id)}}
 
@@ -913,7 +965,7 @@ window.ADMIN=(function(){
    '<button class="abtn" onclick="ADMIN.inviter(\''+id+'\')">'+svg('mail')+'<span><b>'+(s.compte?'Renvoyer ses accès par e-mail':'Envoyer ses accès par e-mail')+'</b><small>'+(s.compte?'Il reçoit un lien pour choisir un nouveau mot de passe.':'Il reçoit un e-mail « Créez votre mot de passe ». À faire une seule fois.')+'</small></span></button>'+
    '<button class="abtn" onclick="ADMIN.copier(\''+id+'\')">'+svg('lien')+'<span><b>Copier le lien de son espace</b><small>À coller dans un WhatsApp ou un e-mail.</small></span></button>')+
   carte('Infos client',champ('f_sheet','Lien du Google Sheet des leads',c.sheet_id?'https://docs.google.com/spreadsheets/d/'+c.sheet_id:'','text','Partagé avec team.glow.studio@gmail.com. Le robot y lit les leads toutes les 5 minutes.')+
-   champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_tel','Téléphone',c.telephone,'tel')+
+   champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
   carte('Avancement du projet','<div class="etapes-adm">'+ETAPES.map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
@@ -922,21 +974,27 @@ window.ADMIN=(function(){
  function dansEspace(){return !!(S.client&&S.client.slug)}
  function retour(id){if(dansEspace())fermer();else fiche(id)}
  function apres(id){if(dansEspace()){fermer();charger().then(rendre)}else fiche(id)}
- function ajoutPub(id,type){S.dlg=true;
-  ouvrirF('<div class="fh"><h2>'+(type==='video'?'Envoyer une vidéo':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
-   champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+(type==='video'?'<label class="ch">La vidéo (50 Mo max)</label><input id="p_fi" type="file" accept="video/*">':champ('p_script','Le script','','area'))+
-   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Envoyer au client</button>');
-  $('ok').onclick=async function(){var t=$('p_titre').value.trim();if(!t)return $('er').textContent='Indiquez un titre.';var c={client_id:id,titre:t,statut:'a_valider'};
-   $('ok').disabled=true;try{if(type==='video'){var f=$('p_fi').files[0];if(!f)throw new Error('Choisissez la vidéo.');if(!dansEspace())S.client={id:id};toast('Envoi de la vidéo…');c.video_path=await deposer(f,'pub')}
-    else{c.script=$('p_script').value.trim();if(!c.script)throw new Error('Collez le script.')}
+ var FICH='<label class="ch">Fichiers : vidéos, images, PDF… (plusieurs = carrousel, dans l’ordre choisi, 50 Mo max chacun)</label><input id="x_fi" type="file" multiple accept="image/*,video/*,application/pdf,*/*"><p class="doux pt" id="x_n"></p>';
+ function suiviFichiers(){$('x_fi').onchange=function(){var f=[].slice.call(this.files);$('x_n').textContent=f.length?f.length+' fichier'+(f.length>1?'s':'')+' : '+f.map(function(x){return x.name}).join(', '):''}}
+ async function envoyerFichiers(cid,cat){var f=[].slice.call($('x_fi').files),m=[];if(!dansEspace())S.client={id:cid};
+  for(var i=0;i<f.length;i++){toast('Envoi '+(i+1)+'/'+f.length+'…');var t=/^image\//.test(f[i].type)?'image':/^video\//.test(f[i].type)?'video':'fichier';m.push({p:await deposer(f[i],cat),t:t,n:f[i].name})}return m}
+ function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';
+  ouvrirF('<div class="fh"><h2>'+(cre?'Envoyer une création':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">'+(cre?'Vidéo, image ou carrousel. ':'')+'Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
+   champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script',cre?'Texte de la pub (facultatif)':'Le script','','area')+FICH+
+   champ('p_url','ou un lien (Drive, WeTransfer… pour les gros fichiers)')+
+   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Envoyer au client</button>');suiviFichiers();
+  $('ok').onclick=async function(){var t=$('p_titre').value.trim();if(!t)return $('er').textContent='Indiquez un titre.';
+   var c={client_id:id,titre:t,statut:'a_valider',type:cre?'creation':'script',script:$('p_script').value.trim()||null,video_url:$('p_url').value.trim()||null};
+   if(!c.script&&!$('x_fi').files.length&&!c.video_url)return $('er').textContent=cre?'Ajoutez un fichier ou un lien.':'Collez le script ou ajoutez un fichier.';
+   $('ok').disabled=true;try{c.medias=await envoyerFichiers(id,'pub');
     var r=await sb.from('pubs').insert(c);if(r.error)throw new Error(r.error.message);toast('Envoyée au client');apres(id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
  function ajoutLivrable(id){S.dlg=true;
   ouvrirF('<div class="fh"><h2>Ajouter un livrable</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Il apparaît dans Projet, « Vos livrables ».</p>'+
-   champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_url','Lien (https://…)')+'<label class="ch">ou un fichier</label><input id="l_fi" type="file">'+
-   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
-  $('ok').onclick=async function(){var t=$('l_titre').value.trim(),url=$('l_url').value.trim()||null,f=$('l_fi').files[0],path=null;if(!t)return $('er').textContent='Indiquez un titre.';
-   if(!url&&!f)return $('er').textContent='Collez un lien ou choisissez un fichier.';$('ok').disabled=true;
-   try{if(f){if(!dansEspace())S.client={id:id};path=await deposer(f,'livrable')}var r=await sb.from('livrables').insert({client_id:id,titre:t,url:url,fichier_path:path,ordre:Date.now()%1e9});if(r.error)throw new Error(r.error.message);toast('Livrable ajouté');apres(id)}
+   '<label class="ch">C’est un bonus offert ?</label><select id="l_bonus"><option value="">Non, livrable normal</option>'+BONUS.map(function(b){return '<option value="'+b[0]+'">Oui : '+b[1]+'</option>'}).join('')+'</select>'+champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_det','Petite description (facultatif)')+champ('l_url','Lien (https://…)')+FICH+
+   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');suiviFichiers();
+  $('ok').onclick=async function(){var t=$('l_titre').value.trim(),url=$('l_url').value.trim()||null;if(!t)return $('er').textContent='Indiquez un titre.';
+   if(!url&&!$('x_fi').files.length)return $('er').textContent='Collez un lien ou choisissez des fichiers.';$('ok').disabled=true;
+   try{var m=await envoyerFichiers(id,'livrable');var r=await sb.from('livrables').insert({client_id:id,titre:t,bonus:$('l_bonus').value||null,detail:$('l_det').value.trim()||null,url:url,medias:m,ordre:Date.now()%1e9});if(r.error)throw new Error(r.error.message);toast('Livrable ajouté');apres(id)}
    catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
 
  function ouvrirF(html){window.ouvrir(html);var c=A.clients.find(function(x){return x.id===A.ouvert});
@@ -944,13 +1002,13 @@ window.ADMIN=(function(){
  async function archiver(id){var c=A.clients.find(function(x){return x.id===id});var v=c.actif===false;
   if(!v&&!confirm('Archiver '+c.entreprise+' ? Le robot arrête de lire son Sheet. Son espace reste accessible.'))return;
   var r=await sb.from('clients').update({actif:v}).eq('id',id).select().single();if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);fermer();liste();toast(v?'Client réactivé':'Client archivé')}
- async function modifPub(pid){var r=await sb.from('pubs').select('*').eq('id',pid).single();var p=r.data;if(!p)return;
-  ouvrirF('<div class="fh"><h2>Modifier la pub</h2><button class="x" onclick="ADMIN.retour(\''+p.client_id+'\')">×</button></div>'+champ('m_titre','Titre',p.titre)+champ('m_script','Script',p.script,'area')+
-   '<label class="ch">Remplacer la vidéo'+(p.video_path?' (une vidéo est déjà en place)':'')+'</label><input id="m_fi" type="file" accept="video/*">'+
+ async function modifPub(pid){var r=await sb.from('pubs').select('*').eq('id',pid).single();var p=r.data;if(!p)return;var nb=(p.medias||[]).length+(p.video_path?1:0);
+  ouvrirF('<div class="fh"><h2>Modifier la pub</h2><button class="x" onclick="ADMIN.retour(\''+p.client_id+'\')">×</button></div>'+champ('m_titre','Titre',p.titre)+champ('m_script',p.type==='script'?'Script':'Texte de la pub',p.script,'area')+
+   FICH.replace('Fichiers :','Remplacer les fichiers'+(nb?' ('+nb+' en place)':'')+' :')+champ('m_url','Lien (Drive, WeTransfer…)',p.video_url)+
    '<label class="ch" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="m_rev" style="width:auto" checked> Redemander la validation au client</label>'+
-   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Enregistrer</button>');
-  $('ok').onclick=async function(){$('ok').disabled=true;try{var c={titre:$('m_titre').value.trim()||p.titre,script:$('m_script').value.trim()||null};
-   var f=$('m_fi').files[0];if(f){if(!dansEspace())S.client={id:p.client_id};toast('Envoi de la vidéo…');c.video_path=await deposer(f,'pub')}
+   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Enregistrer</button>');suiviFichiers();
+  $('ok').onclick=async function(){$('ok').disabled=true;try{var c={titre:$('m_titre').value.trim()||p.titre,script:$('m_script').value.trim()||null,video_url:$('m_url').value.trim()||null};
+   if($('x_fi').files.length){c.medias=await envoyerFichiers(p.client_id,'pub');c.video_path=null}
    if($('m_rev').checked){c.statut='a_valider';c.commentaire=null;c.repondu_le=null}
    var u=await sb.from('pubs').update(c).eq('id',pid);if(u.error)throw new Error(u.error.message);toast('Pub mise à jour');apres(p.client_id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
  async function formation(){A.ouvert=null;S.dlg=true;var r=await sb.from('formations').select('*').is('client_id',null).order('ordre');var F=r.data||[];
@@ -974,7 +1032,7 @@ window.ADMIN=(function(){
  async function sauver(id){var c=A.clients.find(function(x){return x.id===id});var sh=$('f_sheet').value.trim(),sid=sh?sheetId(sh):null;
   if(sh&&!sid){toast('Lien du Google Sheet non reconnu.');return}var v=$('f_rdv').value;
   var r=await sb.from('clients').update({a_faire:$('f_afaire').value.trim()||null,prochain_rdv:v?new Date(v).toISOString():null,
-   sheet_id:sid,email:$('f_mail').value.trim()||null,contact:$('f_con').value.trim()||null,telephone:$('f_tel').value.trim()||null}).eq('id',id).select().single();
+   sheet_id:sid,email:$('f_mail').value.trim()||null,contact:$('f_con').value.trim()||null,telephone:$('f_tel').value.trim()||null,bonus:lireBonus('f_b_')}).eq('id',id).select().single();
   if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);toast('Enregistré')}
  async function suppr(table,rid){if(!confirm('Retirer cet élément ?'))return;var r=await sb.from(table).delete().eq('id',rid);if(r.error)return toast('Échec : '+r.error.message);toast('Retiré');if(dansEspace())apres(S.client.id);else fiche(A.ouvert)}
  async function inviter(id){var c=A.clients.find(function(x){return x.id===id});if(!c.email)return toast('Ajoutez d’abord son e-mail, puis Enregistrer.');
