@@ -378,6 +378,55 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 #p-projet li.flash .et{outline:2px solid var(--clair);outline-offset:3px;transition:outline-color .4s}
 .onb-intro{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(77,124,255,.10);border:1px solid rgba(77,124,255,.3);font-size:14px;line-height:1.5}
 .depot svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2}
+
+/* ---- Navigation : menu hamburger (2026-12-10) ---- */
+body{overflow-x:clip}
+.haut .w{justify-content:space-between!important}
+.marque span{letter-spacing:.28em}
+.titre-p{position:absolute;left:50%;transform:translateX(-50%);font:500 14px 'Montserrat',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#dfe6ff;pointer-events:none;white-space:nowrap}
+@media (max-width:420px){.marque span{display:none}}
+.burger{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-content:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--bord2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:background .2s,border-color .2s}
+.burger:hover{background:rgba(77,124,255,.12);border-color:rgba(77,124,255,.45)}
+.burger i{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .35s cubic-bezier(.6,.05,.2,1),opacity .2s,width .3s}
+.burger i:nth-child(2){width:14px;margin-left:auto}
+body.menu .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+body.menu .burger i:nth-child(2){opacity:0;width:0}
+body.menu .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.pt-badge{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px var(--fond),0 0 10px rgba(248,113,113,.8);transform:scale(0);transition:transform .25s}
+.pt-badge.on{transform:scale(1)}
+body.menu .pt-badge{transform:scale(0)}
+.voile{position:fixed;inset:0;z-index:30;background:rgba(3,5,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+body.menu .voile{opacity:1;pointer-events:auto}
+body.menu{overflow:hidden}
+.tiroir{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(340px,86vw);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(165deg,rgba(24,34,64,.96),rgba(8,11,20,.97) 55%);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-left:1px solid var(--bord2);box-shadow:-30px 0 80px -20px rgba(0,0,0,.8),inset 1px 0 0 rgba(143,176,255,.08);transform:translateX(104%);transition:transform .45s cubic-bezier(.6,.05,.2,1);overflow-y:auto}
+.tiroir::before{content:'';position:absolute;top:-120px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(77,124,255,.35),transparent 70%);pointer-events:none}
+body.menu .tiroir{transform:none}
+.t-haut{position:relative;display:flex;align-items:center;gap:12px;padding:4px 2px 18px;margin-bottom:10px;border-bottom:1px solid var(--bord)}
+.t-haut .av{width:44px;height:44px;font-size:15px;border-radius:14px}
+.t-haut small{display:block;font:300 10px 'Montserrat',sans-serif;letter-spacing:.35em;color:#9db8ff}
+.t-haut b{display:block;font-size:15.5px;font-weight:600;line-height:1.25}
+.t-x{margin-left:auto;width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--doux);background:rgba(255,255,255,.04);border:1px solid var(--bord)}
+.t-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tiroir .t-nav{position:static;display:flex;flex-direction:column;gap:4px;padding:0;margin:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+.tiroir a{position:relative;display:flex;flex-direction:row;align-items:center;gap:14px;padding:12px 12px;border-radius:16px;font-size:16px;font-weight:500;color:#cfd7ea;opacity:0;transform:translateX(24px);transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1),background .2s,color .2s;transition-delay:calc(var(--i)*35ms + 80ms),calc(var(--i)*35ms + 80ms),0s,0s}
+body.menu .tiroir a{opacity:1;transform:none}
+.tiroir a:hover{background:rgba(255,255,255,.05);color:#fff}
+.t-ic{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bord)}
+.tiroir .t-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tiroir .t-nav a.on{color:#fff;background:linear-gradient(90deg,rgba(77,124,255,.22),rgba(77,124,255,.04));box-shadow:inset 0 0 0 1px rgba(77,124,255,.35)}
+.tiroir .t-nav a.on::before{content:'';position:absolute;left:-16px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#8fb0ff;box-shadow:0 0 12px #4d7cff}
+.tiroir .t-nav a.on .t-ic{background:linear-gradient(135deg,#3a63f0,#6f93ff);border-color:transparent;color:#fff;box-shadow:0 6px 18px -6px rgba(77,124,255,.9)}
+.tiroir .badge{position:static;margin-left:auto;box-shadow:0 4px 10px rgba(248,113,113,.4)}
+.tiroir .badge:empty{display:none}
+.t-bas{margin-top:auto;padding-top:14px;border-top:1px solid var(--bord);display:flex;flex-direction:column;gap:2px}
+.t-bas a{font-size:14.5px;padding:9px 12px;color:var(--doux)}
+.t-bas .t-ic{width:32px;height:32px;border-radius:10px}
+.t-bas .t-sortir{color:#fca5a5}
+.t-bas p{margin:10px 12px 0;font:300 10px 'Montserrat',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--doux2)}
+@media (max-width:760px){main.w{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
+/* Bannière pleine largeur, le reste garde les marges */
+.page>.banniere{margin:0 calc(50% - 50vw) 18px;border-radius:0;border-left:0;border-right:0;border-top:0;padding:44px 20px 38px}
+@media (max-width:760px){.plus{bottom:calc(24px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -419,12 +468,11 @@ var ST={a_appeler:'À appeler',nrp:'Pas décroché',a_rappeler:'À rappeler',rdv
 function stLab(l){return l.statut==='nrp'&&l.tentatives>1?'Pas décroché ×'+l.tentatives:(ST[l.statut]||l.statut)}
 var FILTRES=[['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',['rdv']],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']],['tous','Tous',null]];
 var ONB=[
- {t:'Votre zone',i:'Pour montrer vos publicités aux bonnes personnes, au bon endroit.',q:[['zone','Où intervenez-vous ? (départements, villes, ou « X km autour de … »)','area'],['zone_exclure','Des villes ou secteurs à exclure absolument ?','area']]},
+ {t:'Votre zone',i:'Pour montrer vos publicités aux bonnes personnes, au bon endroit.',q:[['zone','Où intervenez-vous ? (départements, villes, ou « X km autour de … »)','area',null,'oblig'],['zone_exclure','Des villes ou secteurs à exclure absolument ?','area']]},
  {t:'Vos clients',q:[['prestation_prio','Quelle prestation voulez-vous mettre en avant en priorité dans les publicités ?','area'],['type_client','Quel type de client correspond le plus à votre activité aujourd’hui ?','area'],['clients_ideaux','Les clients avec qui vous travaillez le mieux : qu’ont-ils en commun ?','area'],['difference','Qu’est-ce qui vous distingue de vos concurrents locaux ?','area']]},
  {t:'Vos photos et vidéos',i:'Mettez TOUT ce que vous avez, en vrac : chantiers, équipe, camion, avant / après, même flou ou mal cadré. Ne triez rien, c’est nous qui trions.',q:[['fichiers_chantier','Toutes vos photos (chantiers, équipe, véhicules…)','depot','chantier'],['fichiers_video','Vos vidéos (facultatif)','depot','video'],['fichiers_logo','Votre logo (si vous en avez un)','depot','logo']]},
  {t:'Vos avis clients',i:'Tous vos avis en plus de votre fiche Google : captures de SMS, e-mails, messages, vidéos de clients. Là aussi, tout ce que vous avez.',q:[['avis_google','Lien de votre fiche Google (facultatif)','text'],['fichiers_avis','Vos autres avis (captures, vidéos)','depot','avis']]},
- {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Pour chaque client : nom, téléphone, ville et prestation réalisée (ex. : Jean Martin, 06 12 34 56 78, Lyon, PAC air-eau). Un client par ligne.','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]},
- {t:'Le rappel de vos contacts',i:'Un contact rappelé dans les 5 minutes signe beaucoup plus souvent qu’un contact rappelé le lendemain.',q:[['delai_rappel','En moyenne, sous combien de temps rappelez-vous un nouveau contact ?','choix',['Moins de 5 minutes','Moins d’une heure','Dans la journée','Le lendemain ou plus']],['qui_rappelle','Qui rappelle les contacts ? (nom et téléphone)','text']]}];
+ {t:'Vos 10 à 15 meilleurs clients',i:'Nous allons appeler 10 à 15 de vos meilleurs clients pour une courte enquête de satisfaction. Le but : entendre leurs mots exacts, la façon dont ils parlent de leur projet, pour les reprendre dans vos publicités. Une pub qui parle comme vos clients touche votre cible en plein cœur. Sans cette étape, les campagnes performent beaucoup moins : on a besoin de parler directement à votre marché.',q:[['meilleurs_clients','Pour chaque client : nom, téléphone, ville et prestation réalisée (ex. : Jean Martin, 06 12 34 56 78, Lyon, PAC air-eau). Un client par ligne.','area'],['fichiers_clients','Ou déposez votre fichier clients (Excel, PDF, capture)','depot','clients']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
@@ -538,6 +586,8 @@ function abonner(){
 
 /* ---------- Coquille ---------- */
 Object.assign(IC,{
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ sortir:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
  cloche:'<path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
  users:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
@@ -562,17 +612,23 @@ function avatar(n){var t=String(n||'?').trim(),i=t.split(/\s+/).map(function(x){
 var PAGES=[['accueil','Accueil'],['leads','Contacts'],['agenda','Rendez-vous'],['projet','Projet'],['contact','Contact']];
 function coquille(){
  $('app').innerHTML=(S.admin?'<div class="bandeau-admin">Vous êtes admin : les boutons orange ne sont visibles que par vous · <a href="'+CFG.base+'admin/">Retour admin</a></div>':'')+
- '<header class="haut"><div class="w"><a class="marque" href="#" data-p="accueil"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg>GLOW STUDIO</a><nav class="onglets">'+
- PAGES.map(function(p){return '<a href="#" data-p="'+p[0]+'">'+svg(p[0]==='contact'?'tel':p[0])+p[1]+'<span class="badge" id="b-'+p[0]+'"></span></a>'}).join('')+
- '</nav></div></header><main class="w">'+PAGES.map(function(p){return '<section class="page" id="p-'+p[0]+'"></section>'}).join('')+'</main>'+
+ '<header class="haut"><div class="w"><a class="marque" href="#" data-p="accueil"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg><span>GLOW STUDIO</span></a><b class="titre-p" id="titrep"></b>'+
+ '<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i><span class="pt-badge" id="b-menu"></span></button></div></header>'+
+ '<div class="voile" id="voile"></div><aside class="tiroir" id="tiroir" aria-hidden="true"><div class="t-haut"><span class="t-logo">'+avatar(S.client.entreprise)+'</span><div><small>ESPACE CLIENT</small><b>'+h(S.client.entreprise)+'</b></div><button class="t-x" id="tx" aria-label="Fermer">'+svg('x')+'</button></div>'+
+ '<nav class="t-nav onglets">'+PAGES.map(function(p,i){return '<a href="#" data-p="'+p[0]+'" style="--i:'+i+'"><span class="t-ic">'+svg(p[0]==='contact'?'tel':p[0])+'</span>'+p[1]+'<span class="badge" id="b-'+p[0]+'"></span></a>'}).join('')+'</nav>'+
+ '<div class="t-bas"><a href="#" onclick="fermerMenu();ouvrirParams();return false" style="--i:5"><span class="t-ic">'+svg('reglages')+'</span>Paramètres</a><a href="#" onclick="fermerMenu();ouvrirTuto();return false" style="--i:6"><span class="t-ic">'+svg('cloche')+'</span>Recevoir les alertes</a><a href="#" class="t-sortir" onclick="sortir();return false" style="--i:7"><span class="t-ic">'+svg('sortir')+'</span>Se déconnecter</a><p>Glow Studio · votre agence</p></div></aside>'+
+ '<main class="w">'+PAGES.map(function(p){return '<section class="page" id="p-'+p[0]+'"></section>'}).join('')+'</main>'+
  '<button class="plus" id="plus" aria-label="Ajouter un contact">'+svg('plus')+'</button>';
  document.querySelectorAll('[data-p]').forEach(function(a){a.onclick=function(e){e.preventDefault();page(a.dataset.p)}});
- $('plus').onclick=ajoutLead;
+ $('plus').onclick=ajoutLead;$('burger').onclick=function(){document.body.classList.contains('menu')?fermerMenu():ouvrirMenu()};$('voile').onclick=fermerMenu;$('tx').onclick=fermerMenu;
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerMenu()});
  var dep=(location.hash.match(/^#(\w+)(?:\/(.+))?/)||[]);
  page(PAGES.some(function(p){return p[0]===dep[1]})?dep[1]:'accueil',true);
  if(dep[2])ouvrirLead(dep[2]);
 }
-function page(p,init){S.page=p;history.replaceState(null,'',location.pathname+'#'+p);
+function ouvrirMenu(){document.body.classList.add('menu');$('burger').setAttribute('aria-expanded','true');$('tiroir').setAttribute('aria-hidden','false')}
+function fermerMenu(){if(!$('burger'))return;document.body.classList.remove('menu');$('burger').setAttribute('aria-expanded','false');$('tiroir').setAttribute('aria-hidden','true')}
+function page(p,init){S.page=p;fermerMenu();var pg=PAGES.find(function(x){return x[0]===p});if($('titrep'))$('titrep').textContent=pg?pg[1]:'';history.replaceState(null,'',location.pathname+'#'+p);
  document.querySelectorAll('.onglets a').forEach(function(a){a.classList.toggle('on',a.dataset.p===p)});
  document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
  $('plus').classList.toggle('on',p==='leads');rendre();if(!init)scrollTo(0,0)}
@@ -581,6 +637,7 @@ function rendre(){if(!S.client||!$('p-accueil'))return;
  var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}).length;
  $('b-leads').textContent=nv||'';$('b-agenda').textContent=aResultat().length||'';
  $('b-projet').textContent=(pubsAValider().length+(S.onb.termine?0:1))||'';
+ var tot=['leads','agenda','projet'].reduce(function(s,k){return s+(+$('b-'+k).textContent||0)},0);$('b-menu').classList.toggle('on',tot>0);
  if(S.ouvert)rFiche()}
 function pubsAValider(){return S.pubs.filter(function(p){return p.statut==='a_valider'})}
 function aResultat(){var n=Date.now();return S.leads.filter(function(l){return l.statut==='rdv'&&l.rdv_le&&D(l.rdv_le)<n-30*6e4})}
@@ -919,7 +976,7 @@ function rOnbF(){var o=S.onb,R=o.reponses||{};
   '<div class="etp">'+ONB.map(function(x,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+(e.i?'<div class="onb-intro">'+h(e.i)+'</div>':'')+'<p class="sauve" id="sauve">Enregistré automatiquement</p><div id="onbf">'+
   e.q.map(function(q){var v=R[q[0]];
    if(q[2]==='text')return '<label class="ch">'+h(q[1])+'</label><input data-k="'+q[0]+'" value="'+h(v||'')+'">';
-   if(q[2]==='area')return '<label class="ch">'+h(q[1])+'</label><textarea data-k="'+q[0]+'">'+h(v||'')+'</textarea>';
+   if(q[2]==='area')return '<label class="ch">'+h(q[1])+(q[4]==='oblig'?' <em>*</em>':'')+'</label><textarea data-k="'+q[0]+'">'+h(v||'')+'</textarea>';
    if(q[2]==='choix')return '<label class="ch">'+h(q[1])+'</label><div class="cases" data-c="'+q[0]+'">'+q[3].map(function(c){return '<label><input type="radio" name="r_'+q[0]+'" value="'+h(c)+'"'+((v||[]).indexOf(c)>=0?' checked':'')+'>'+h(c)+'</label>'}).join('')+'</div>';
    if(q[2]==='cases')return '<label class="ch">'+h(q[1])+'</label><div class="cases" data-c="'+q[0]+'">'+q[3].map(function(c){return '<label><input type="checkbox" value="'+h(c)+'"'+((v||[]).indexOf(c)>=0?' checked':'')+'>'+h(c)+'</label>'}).join('')+'</div>';
    if(q[2]==='depot'){var fs=S.fichiers.filter(function(f){return f.categorie===q[3]});return '<label class="ch">'+h(q[1])+'</label><label class="depot">'+svg('plus')+'Ajouter des fichiers<input type="file" multiple data-d="'+q[3]+'"'+(q[3]==='logo'?' accept="image/*,.pdf,.svg,.ai,.eps"':'')+'></label><div class="vignettes">'+fs.map(vignette).join('')+'</div>'}
@@ -940,6 +997,7 @@ async function sauverOnb(){clearTimeout(autoOnb.t);var o=S.onb;
  var s=$('sauve');if(s){s.textContent=r.error?'Pas de connexion : on réessaie…':'Enregistré automatiquement';s.classList.toggle('ok2',!r.error)}
  if(r.error)autoOnb.t=setTimeout(sauverOnb,4000);return !r.error}
 async function etapeOnb(sens){garderOnb();var o=S.onb,fin=sens>0&&o.etape>=ONB.length-1;
+ if(sens>0){var R=o.reponses||{},manque=ONB[Math.min(o.etape,ONB.length-1)].q.filter(function(q){return q[4]==='oblig'&&!String(R[q[0]]||'').trim()});if(manque.length){toast('Merci de répondre : '+manque[0][1].split(' ?')[0]+' ?');return}}
  if(fin)o.termine=true;else o.etape=Math.max(0,Math.min(ONB.length-1,o.etape+sens));
  await sauverOnb();if(fin){toast('Merci ! Réponses envoyées');fermer();rendre();return}
  rOnbF();$('feuille').scrollTop=0}
@@ -1000,10 +1058,13 @@ window.ADMIN=(function(){
  var BONUS=[['charte','Charte graphique',650],['site','Site internet',1400]];
  function choixBonus(pre,sel){sel=sel||[];return '<label class="ch">Bonus offerts à ce client ?</label><div class="bchoix">'+BONUS.map(function(b){return '<label class="bchk"><input type="checkbox" id="'+pre+b[0]+'"'+(sel.indexOf(b[0])>=0?' checked':'')+'><span><b>'+b[1]+'</b><small>valeur '+b[2].toLocaleString('fr-FR')+' €</small></span></label>'}).join('')+'</div><p class="doux pt">Ne cochez rien s’il a déjà un site et une charte.</p>'}
  function lireBonus(pre){return BONUS.filter(function(b){return $(pre+b[0])&&$(pre+b[0]).checked}).map(function(b){return b[0]})}
+ async function zoneOnb(id,zone,excl){var o=(await sb.from('onboarding').select('*').eq('client_id',id).maybeSingle()).data;var R=Object.assign({},(o&&o.reponses)||{});
+  if(zone)R.zone=zone;else delete R.zone;if(excl)R.zone_exclure=excl;else delete R.zone_exclure;
+  var r=await sb.from('onboarding').upsert({client_id:id,reponses:R,etape:o?o.etape:0,termine:o?o.termine:false},{onConflict:'client_id'});if(r.error)toast('Zone non enregistrée : '+r.error.message)}
  function nouveau(){S.dlg=true;A.ouvert=null;
   ouvrirF('<div class="fh"><h2>Nouveau client</h2><button class="x" onclick="fermer()">×</button></div>'+
   champ('a_ent','Entreprise')+champ('a_con','Nom du contact (ex. : M. Dupont)')+champ('a_mail','E-mail du client','','email')+champ('a_tel','Téléphone','','tel')+
-  champ('a_sheet','Lien du Google Sheet des leads','','text','Le Sheet doit être partagé avec team.glow.studio@gmail.com.')+choixBonus('a_b_')+
+  champ('a_sheet','Lien du Google Sheet des leads','','text','Le Sheet doit être partagé avec team.glow.studio@gmail.com.')+champ('a_zone','Zone d’intervention (dite au closing)','','area','Laissez vide s’il ne l’a pas dite : il devra la remplir dans son formulaire de lancement.')+champ('a_excl','Secteurs à exclure (facultatif)','','area')+choixBonus('a_b_')+
   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Créer l’espace</button>');
   $('ok').onclick=async function(){var e=$('a_ent').value.trim();if(!e)return $('er').textContent='Indiquez l’entreprise.';
    var sh=$('a_sheet').value.trim(),sid=sh?sheetId(sh):null;if(sh&&!sid)return $('er').textContent='Lien du Google Sheet non reconnu.';
@@ -1011,6 +1072,7 @@ window.ADMIN=(function(){
    var r=await sb.from('clients').insert({entreprise:e,contact:$('a_con').value.trim()||null,email:$('a_mail').value.trim()||null,telephone:$('a_tel').value.trim()||null,
     sheet_id:sid,slug:slugif(e)+'-'+alea(6),etapes:{},bonus:lireBonus('a_b_')}).select().single();
    if(r.error){$('ok').disabled=false;return $('er').textContent=r.error.message}
+   await zoneOnb(r.data.id,$('a_zone').value.trim(),$('a_excl').value.trim());
    A.clients.unshift(r.data);fermer();toast('Espace créé');fiche(r.data.id)}}
 
  var EST=[['','À venir','gris'],['cours','En cours','bleu'],['fait','Fait','vert']];
@@ -1028,7 +1090,7 @@ window.ADMIN=(function(){
    '<button class="abtn" onclick="ADMIN.inviter(\''+id+'\')">'+svg('mail')+'<span><b>'+(s.compte?'Renvoyer ses accès par e-mail':'Envoyer ses accès par e-mail')+'</b><small>'+(s.compte?'Il reçoit un lien pour choisir un nouveau mot de passe.':'Il reçoit un e-mail « Créez votre mot de passe ». À faire une seule fois.')+'</small></span></button>'+
    '<button class="abtn" onclick="ADMIN.copier(\''+id+'\')">'+svg('lien')+'<span><b>Copier le lien de son espace</b><small>À coller dans un WhatsApp ou un e-mail.</small></span></button>')+
   carte('Infos client',champ('f_sheet','Lien du Google Sheet des leads',c.sheet_id?'https://docs.google.com/spreadsheets/d/'+c.sheet_id:'','text','Partagé avec team.glow.studio@gmail.com. Le robot y lit les leads toutes les 5 minutes.')+
-   champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
+   champ('f_zone','Zone d’intervention (dite au closing)',(onb&&onb.reponses||{}).zone,'area','Laissez vide s’il ne l’a pas dite : il devra la remplir dans son formulaire de lancement.')+champ('f_excl','Secteurs à exclure (facultatif)',(onb&&onb.reponses||{}).zone_exclure,'area')+champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
   carte('Avancement du projet','<div class="etapes-adm">'+etapesDe(c).map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
@@ -1103,7 +1165,7 @@ window.ADMIN=(function(){
   if(sh&&!sid){toast('Lien du Google Sheet non reconnu.');return}var v=$('f_rdv').value;
   var r=await sb.from('clients').update({prochain_rdv:v?new Date(v).toISOString():null,
    sheet_id:sid,email:$('f_mail').value.trim()||null,contact:$('f_con').value.trim()||null,telephone:$('f_tel').value.trim()||null,bonus:lireBonus('f_b_')}).eq('id',id).select().single();
-  if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);toast('Enregistré')}
+  if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);await zoneOnb(id,$('f_zone').value.trim(),$('f_excl').value.trim());toast('Enregistré')}
  async function suppr(table,rid){if(!confirm('Retirer cet élément ?'))return;var r=await sb.from(table).delete().eq('id',rid);if(r.error)return toast('Échec : '+r.error.message);toast('Retiré');if(dansEspace())apres(S.client.id);else fiche(A.ouvert)}
  async function inviter(id){var c=A.clients.find(function(x){return x.id===id});if(!c.email)return toast('Ajoutez d’abord son e-mail, puis Enregistrer.');
   if(!confirm('Envoyer maintenant un e-mail à '+c.email+' ?'))return;
