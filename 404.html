@@ -356,6 +356,18 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .cc-g span{display:block;font-size:11.5px;color:var(--doux)}.cc-g b{display:block;font-size:15px;margin-top:2px}.cc-g small{display:block;font-size:11px;color:var(--doux2);margin-top:1px}
 .cc-al{margin:10px 0 0;font-size:13px}
 .cc-b{margin-top:12px}
+/* Vos tâches */
+.taches{background:var(--carte);border:1px solid var(--bord2);border-radius:18px;overflow:hidden}
+.tache{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bord)}
+.tache:last-child{border-bottom:0}
+.tbox{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--clair);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.tbox svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3}
+.tache.faite .tbox{background:var(--vert);border-color:var(--vert)}
+.ttx{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
+.ttx b{display:block;font-size:14.5px}.ttx span{display:block;color:var(--doux);font-size:12.5px;margin-top:2px}
+.tache.faite .ttx b{text-decoration:line-through;color:var(--doux)}
+.tache .fl{flex:none}
+.tfaites{margin-top:8px}.tfaites summary{cursor:pointer;color:var(--doux);font-size:13px;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -385,7 +397,7 @@ function svg(n){return '<svg viewBox="0 0 24 24">'+IC[n]+'</svg>'}
 var ETAPES=[
  ['acompte','Acompte','Le point de départ de votre projet.'],
  ['onboarding',"Appel d'onboarding",'On met en place vos accès et on cadre le projet ensemble.'],
- ['questionnaire','Questionnaire de lancement','Vos réponses nourrissent vos publicités.'],
+ ['questionnaire',"Brief d'onboarding",'Vos réponses nourrissent vos publicités.'],
  ['scripts','Rédaction des scripts publicitaires','Nous écrivons les scripts de vos publicités.'],
  ['tournage','Tournages et montages des publicités','Vos publicités prennent vie.'],
  ['technique','Mise en place technique','Compte publicitaire, page et suivi.'],
@@ -406,7 +418,7 @@ var ONB=[
  {t:'Vos rendez-vous',q:[['qui_rappelle','Qui rappelle les contacts reçus ?','text'],['creneaux','Vos créneaux pour les rendez-vous','area'],['tel_commercial','Numéro de la personne qui rappelle','text']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-var S={leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
+var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
 var $=function(i){return document.getElementById(i)};
 function h(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function u(x){return /^(https:\/\/|\/)/.test(x||'')?h(x):'#'}
@@ -493,9 +505,10 @@ async function charger(){
   sb.from('livrables').select('*').eq('client_id',id).order('ordre'),
   sb.from('formations').select('*').or('client_id.is.null,client_id.eq.'+id).order('ordre'),
   sb.from('fichiers').select('*').eq('client_id',id).order('cree_le',{ascending:false}),
-  sb.from('onboarding').select('*').eq('client_id',id).maybeSingle()]);
+  sb.from('onboarding').select('*').eq('client_id',id).maybeSingle(),
+  sb.from('taches').select('*').eq('client_id',id).order('ordre')]);
  S.leads=r[0].data||[];S.msgs=r[1].data||[];S.pubs=r[2].data||[];S.livrables=r[3].data||[];S.formations=r[4].data||[];S.fichiers=r[5].data||[];
- S.onb=r[6].data||{client_id:id,reponses:{},etape:0,termine:false};
+ S.onb=r[6].data||{client_id:id,reponses:{},etape:0,termine:false};S.taches=r[7].data||[];
  verifPush();
  if(!S.admin)sb.rpc('marquer_vu').then(function(){});
 }
@@ -590,15 +603,9 @@ function rAccueil(){
  if(nv.length)act.push(['users','b',nv.length,nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler','Plus vous rappelez vite, plus vous signez.',"go('leads','a_appeler')"]);
  if(res.length)act.push(['check','o',res.length,res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?','Dites-nous comment ça s’est passé.',"go('agenda')"]);
  if(rap.length)act.push(['rappel','o',rap.length,'Rappels prévus aujourd’hui',rap.map(function(l){return prenom(l.nom)}).join(', '),"go('agenda')"]);
- if(pv.length)act.push(['play','p',pv.length,pv.length>1?pv.length+' publicités à valider':'1 publicité à valider','Regardez et validez en un clic.',"ouvrirPubs()"]);
- if(!S.onb.termine)act.push(['edit','p',0,'Questionnaire de lancement','Étape '+Math.min(S.onb.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',"ouvrirOnb()"]);
- var al=etatAlertes();
- if(al==='proposer')act.push(['cloche','b',0,'Activer les alertes nouveaux contacts','Prévenu sur ce téléphone dès qu’un contact arrive.','activerAlertes()']);
- if(al==='ios')act.push(['cloche','b',0,'Recevoir les alertes sur iPhone','2 minutes, une seule fois. Voir le tuto en images.','ouvrirTuto(\'ios\')']);
- if(c.a_faire)act.push(['info','v',0,'À faire de votre côté',c.a_faire,null]);
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
-  '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
-  rBonus(true)+
+  '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length||resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
+  rBonus(true)+rTaches()+(act.length?'<p class="etiq">Vos contacts</p>':'')+
   (act.length?'<div class="liste">'+act.map(function(a){return '<button class="action"'+(a[5]?' onclick="'+a[5]+'"':'')+'><span class="ic '+a[1]+'">'+svg(a[0])+(a[2]?'<i>'+a[2]+'</i>':'')+'</span><span class="tx"><b>'+h(a[3])+'</b><span>'+h(a[4])+'</span></span>'+(a[5]?CHEV:'')+'</button>'}).join('')+'</div>':'')+
   '<p class="etiq">Ce mois-ci</p><div class="chiffres"><div><b>'+mois.length+'</b><span>contacts reçus</span></div><div><b>'+rdvs.filter(function(l){return D(l.rdv_le)>=deb}).length+'</b><span>RDV obtenus</span></div><div><b>'+ventes.filter(function(l){return D(l.maj)>=deb}).length+'</b><span>ventes</span></div></div>'+
   (prochains.length?'<p class="etiq">Prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+
@@ -606,6 +613,27 @@ function rAccueil(){
   (c.prochain_rdv?'<div class="bloc" style="margin-top:10px"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b style="display:block;margin-top:4px">'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+
   '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>';
 }
+/* ---------- Vos tâches (to-do du client, sans doublon) ---------- */
+function tachesAuto(){var t=[],pv=pubsAValider(),al=etatAlertes(),o=S.onb;
+ t.push({auto:1,fait:!!o.termine,titre:'Compléter votre brief d’onboarding',detail:o.termine?'Merci, c’est reçu.':'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',js:'ouvrirOnb()'});
+ if(pv.length)t.push({auto:1,titre:pv.length>1?'Valider vos '+pv.length+' publicités':'Valider votre publicité',detail:'Regardez et validez en un clic.',js:'ouvrirPubs()'});
+ if(al==='proposer')t.push({auto:1,titre:'Activer les alertes nouveaux contacts',detail:'Prévenu sur ce téléphone dès qu’un contact arrive.',js:'activerAlertes()'});
+ if(al==='ios')t.push({auto:1,titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
+ return t}
+function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fait,titre:x.titre,detail:x.detail,le:x.fait_le}});var a=tachesAuto(),vus={};
+ return a.concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
+function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
+function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':''):' onclick="cocherTache(\''+t.id+'\')"';
+ return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
+  '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
+  (t.auto&&!t.fait?CHEV:'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
+function rTaches(){var T=toutesTaches(),af=T.filter(function(t){return !t.fait}),f=T.filter(function(t){return t.fait});
+ return '<div class="titre" style="margin-top:20px"><h2 style="font-size:18px">Vos tâches</h2><span class="doux pt">'+(af.length?af.length+' à faire':'Tout est fait')+'</span></div>'+
+  '<div class="taches">'+af.map(ligneTache).join('')+(af.length?'':'<p class="doux pt" style="padding:12px">Rien à faire de votre côté. Bravo.</p>')+'</div>'+
+  (f.length?'<details class="tfaites"><summary>Faites ('+f.length+')</summary><div class="taches">'+f.map(ligneTache).join('')+'</div></details>':'')+
+  adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')}
+async function cocherTache(id){var t=S.taches.find(function(x){return x.id===id});if(!t)return;var v=!t.fait;t.fait=v;t.fait_le=v?new Date().toISOString():null;rendre();
+ var r=await sb.from('taches').update({fait:v,fait_le:t.fait_le}).eq('id',id);if(r.error){t.fait=!v;rendre();toast('Échec : '+r.error.message)}else if(v)toast('Bien joué')}
 function go(p,x){if(p==='leads'&&x)S.filtre=x;page(p)}
 function carteRdv(l){var d=D(l.rdv_le);return '<button class="rdv" onclick="ouvrirLead(\''+l.id+'\')"><span class="h">'+h(heure(d).replace(' h ',':'))+'</span><span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="doux">'+h(jourTxt(d))+(l.rdv_adresse||l.ville?' · '+h(l.rdv_adresse||l.ville):'')+'</span></span>'+CHEV+'</button>'}
 
@@ -816,7 +844,7 @@ function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filte
 function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="'+js+'">'+svg('plus')+txt+'</button>':''}
 function actionEtape(k,s){var c=S.client,o=S.onb;
  if(k==='questionnaire'){if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
-  return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le questionnaire')+'</button>'}
+  return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Compléter le brief')+'</button>'}
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
  if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
@@ -992,7 +1020,7 @@ window.ADMIN=(function(){
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
   carte('Avancement du projet','<div class="etapes-adm">'+etapesDe(c).map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
-   champ('f_afaire','À faire de son côté (affiché sur son accueil, vide = rien)',c.a_faire,'area')+champ('f_rdv','Prochain RDV avec vous (affiché sur son Accueil et dans Contact, vide = rien)',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
+   '<p class="doux pt" style="margin-top:10px">Ses tâches (to-do) s’ajoutent dans sa Vue client, bouton orange « Ajouter une tâche ».</p>'+champ('f_rdv','Prochain RDV avec vous (affiché sur son Accueil et dans Contact, vide = rien)',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
    '<button class="btn l" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>'))}
  function dansEspace(){return !!(S.client&&S.client.slug)}
  function retour(id){if(dansEspace())fermer();else fiche(id)}
@@ -1001,6 +1029,11 @@ window.ADMIN=(function(){
  function suiviFichiers(){$('x_fi').onchange=function(){var f=[].slice.call(this.files);$('x_n').textContent=f.length?f.length+' fichier'+(f.length>1?'s':'')+' : '+f.map(function(x){return x.name}).join(', '):''}}
  async function envoyerFichiers(cid,cat){var f=[].slice.call($('x_fi').files),m=[];if(!dansEspace())S.client={id:cid};
   for(var i=0;i<f.length;i++){toast('Envoi '+(i+1)+'/'+f.length+'…');var t=/^image\//.test(f[i].type)?'image':/^video\//.test(f[i].type)?'video':'fichier';m.push({p:await deposer(f[i],cat),t:t,n:f[i].name})}return m}
+ function ajoutTache(id){S.dlg=true;
+  ouvrirF('<div class="fh"><h2>Ajouter une tâche</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Une action concrète pour le client. Il la coche quand c’est fait.</p>'+
+   champ('t_titre','La tâche (ex. : Envoyer 10 photos de chantiers)')+champ('t_det','Précision (facultatif)')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
+  $('ok').onclick=async function(){var t=$('t_titre').value.trim();if(!t)return $('er').textContent='Écrivez la tâche.';$('ok').disabled=true;
+   var r=await sb.from('taches').insert({client_id:id,titre:t,detail:$('t_det').value.trim()||null});if(r.error){$('ok').disabled=false;return $('er').textContent=r.error.message}toast('Tâche ajoutée');apres(id)}}
  function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';
   ouvrirF('<div class="fh"><h2>'+(cre?'Envoyer une création':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">'+(cre?'Vidéo, image ou carrousel. ':'')+'Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
    champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script',cre?'Texte de la pub (facultatif)':'Le script','','area')+FICH+
@@ -1054,7 +1087,7 @@ window.ADMIN=(function(){
   var r=await sb.from('clients').update({etapes:e}).eq('id',id).select().single();if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);toast('Étape mise à jour')}
  async function sauver(id){var c=A.clients.find(function(x){return x.id===id});var sh=$('f_sheet').value.trim(),sid=sh?sheetId(sh):null;
   if(sh&&!sid){toast('Lien du Google Sheet non reconnu.');return}var v=$('f_rdv').value;
-  var r=await sb.from('clients').update({a_faire:$('f_afaire').value.trim()||null,prochain_rdv:v?new Date(v).toISOString():null,
+  var r=await sb.from('clients').update({prochain_rdv:v?new Date(v).toISOString():null,
    sheet_id:sid,email:$('f_mail').value.trim()||null,contact:$('f_con').value.trim()||null,telephone:$('f_tel').value.trim()||null,bonus:lireBonus('f_b_')}).eq('id',id).select().single();
   if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);toast('Enregistré')}
  async function suppr(table,rid){if(!confirm('Retirer cet élément ?'))return;var r=await sb.from(table).delete().eq('id',rid);if(r.error)return toast('Échec : '+r.error.message);toast('Retiré');if(dansEspace())apres(S.client.id);else fiche(A.ouvert)}
@@ -1064,7 +1097,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ return {ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
