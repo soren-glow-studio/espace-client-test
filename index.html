@@ -394,6 +394,7 @@ async function charger(){
   sb.from('onboarding').select('*').eq('client_id',id).maybeSingle()]);
  S.leads=r[0].data||[];S.msgs=r[1].data||[];S.pubs=r[2].data||[];S.livrables=r[3].data||[];S.formations=r[4].data||[];S.fichiers=r[5].data||[];
  S.onb=r[6].data||{client_id:id,reponses:{},etape:0,termine:false};
+ verifPush();
 }
 function abonner(){
  var id=S.client.id;
@@ -412,6 +413,7 @@ function abonner(){
 
 /* ---------- Coquille ---------- */
 Object.assign(IC,{
+ cloche:'<path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
  users:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
  rappel:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -461,6 +463,20 @@ function aVenir(){var n=Date.now();return S.leads.filter(function(l){return l.st
 function rappels(){return S.leads.filter(function(l){return l.statut==='a_rappeler'&&l.rappel_le}).sort(function(a,b){return D(a.rappel_le)-D(b.rappel_le)})}
 function avancement(){var e=S.client.etapes||{},f=ETAPES.filter(function(x){return e[x[0]]==='fait'}).length;var c=ETAPES.find(function(x){return e[x[0]]!=='fait'});return {pct:Math.round(f/ETAPES.length*100),cours:c?c[1]:'Projet terminé'}}
 
+/* ---------- Alertes sur le téléphone ---------- */
+function etatAlertes(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ios&&!app?'ios':'non';
+ if(S.pushOk)return 'ok';if(Notification.permission==='denied')return 'bloque';return 'proposer'}
+async function verifPush(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return;var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();
+ S.pushOk=!!sub&&Notification.permission==='granted';if(sub&&S.pushOk)enregistrerPush(sub);rendre()}catch(e){}}
+async function enregistrerPush(sub){var j=sub.toJSON();await sb.from('abonnements_push').upsert({user_id:S.user.id,client_id:S.client.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'})}
+function b64u(t){var p='='.repeat((4-t.length%4)%4),b=atob((t+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,function(c){return c.charCodeAt(0)})}
+async function activerAlertes(){try{
+ var perm=await Notification.requestPermission();if(perm!=='granted')return toast('Alertes refusées : autorisez-les dans les réglages du navigateur.');
+ var k=await sb.from('config').select('valeur').eq('cle','vapid_public').maybeSingle();if(!k.data)return toast('Alertes bientôt disponibles, réessayez dans 5 minutes.');
+ var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.data.valeur)});
+ await enregistrerPush(sub);S.pushOk=true;toast('Alertes activées sur ce téléphone');rendre()}catch(e){toast('Échec : '+e.message)}}
+
 /* ---------- Accueil ---------- */
 function rAccueil(){
  var c=S.client,nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5}),
@@ -473,6 +489,9 @@ function rAccueil(){
  if(rap.length)act.push(['rappel','o',rap.length,'Rappels prévus aujourd’hui',rap.map(function(l){return prenom(l.nom)}).join(', '),"go('agenda')"]);
  if(pv.length)act.push(['play','p',pv.length,pv.length>1?pv.length+' publicités à valider':'1 publicité à valider','Regardez et validez en un clic.',"ouvrirPubs()"]);
  if(!S.onb.termine)act.push(['edit','p',0,'Questionnaire de lancement','Étape '+Math.min(S.onb.etape+1,ONB.length)+' sur '+ONB.length+' · environ 5 minutes',"ouvrirOnb()"]);
+ var al=etatAlertes();
+ if(al==='proposer')act.push(['cloche','b',0,'Activer les alertes nouveaux contacts','Prévenu sur ce téléphone dès qu’un contact arrive.','activerAlertes()']);
+ if(al==='ios')act.push(['cloche','b',0,'Recevoir les alertes sur iPhone','Touchez Partager puis « Sur l’écran d’accueil », puis ouvrez l’appli depuis l’icône.',null]);
  if(c.a_faire)act.push(['info','v',0,'À faire de votre côté',c.a_faire,null]);
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(act.length?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
