@@ -400,6 +400,7 @@ async function charger(){
  S.leads=r[0].data||[];S.msgs=r[1].data||[];S.pubs=r[2].data||[];S.livrables=r[3].data||[];S.formations=r[4].data||[];S.fichiers=r[5].data||[];
  S.onb=r[6].data||{client_id:id,reponses:{},etape:0,termine:false};
  verifPush();
+ if(!S.admin)sb.rpc('marquer_vu').then(function(){});
 }
 function abonner(){
  var id=S.client.id;
@@ -662,7 +663,8 @@ function rProjet(){
   (L.length?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var ok=l.url||l.fichier_path;
    var clic=l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
    return '<a class="action" '+clic+'>'+ico(l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'}).join('')+'</div>':'')+
-  (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){return '<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV+'</a>'}).join('')+'</div>':'');
+  (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){var tx=ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV;
+   return f.video_path?'<button class="action" onclick="voirFichier(\''+h(f.video_path)+'\')">'+tx+'</button>':'<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+tx+'</a>'}).join('')+'</div>':'');
 }
 
 /* ---------- Publicités à valider (fenêtre) ---------- */
@@ -755,12 +757,15 @@ window.ADMIN=(function(){
  function liste(){
   $('app').innerHTML='<header class="haut"><div class="w adm"><span class="marque"><svg viewBox="156 204 712 616"><path fill="#fff" d="'+G+'"/></svg>ADMIN</span><button class="btn petit" onclick="ADMIN.nouveau()">'+svg('plus')+'Client</button></div></header>'+
   '<main class="w"><div class="titre" style="margin-top:22px"><h2>Vos clients</h2><span class="doux pt">'+A.clients.length+' espace'+(A.clients.length>1?'s':'')+'</span></div>'+
-  (A.clients.length?'<div class="liste">'+A.clients.map(function(c){var s=A.stats[c.id]||{};
+  (A.clients.length?'<div class="liste">'+A.clients.filter(function(c){return c.actif!==false}).map(ligneC).join('')+'</div>'+
+   (A.clients.some(function(c){return c.actif===false})?'<p class="etiq">Archivés</p><div class="liste" style="opacity:.6">'+A.clients.filter(function(c){return c.actif===false}).map(ligneC).join('')+'</div>':'')
+   :'<div class="vide"><b>Aucun client</b>Cliquez sur « Client ».</div>')+
+  '<p class="etiq">Pour tous les clients</p><div class="liste"><button class="action" onclick="ADMIN.formation()">'+ico('play','v')+'<span class="tx"><b>Formation</b><span>Les vidéos que voient tous vos clients</span></span>'+CHEV+'</button></div>'+
+  '<button class="deco" onclick="sortir()">Se déconnecter</button></main>'}
+ function ligneC(c){var s=A.stats[c.id]||{};
    return '<div class="lead" role="button" onclick="ADMIN.fiche(\''+c.id+'\')">'+avatar(c.entreprise)+'<span class="c"><b>'+h(c.entreprise)+'</b><span class="m">'+
     (s.sem||0)+' contact'+((s.sem||0)>1?'s':'')+' cette semaine · '+(s.rdv||0)+' RDV · '+(s.ventes||0)+' vente'+((s.ventes||0)>1?'s':'')+(s.ca?' ('+euros(s.ca)+')':'')+'</span>'+
-    '<span class="m">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b> · ':'')+(s.compte?(s.vu?'Vu '+minus(quand(s.vu)):'Compte créé, jamais connecté'):'Pas encore invité')+(c.sheet_id?'':' · <span style="color:var(--rouge)">Sheet non relié</span>')+'</span></span>'+CHEV+'</div>'}).join('')+'</div>'
-   :'<div class="vide"><b>Aucun client</b>Cliquez sur « Nouveau client ».</div>')+
-  '<button class="deco" onclick="sortir()">Se déconnecter</button></main>'}
+    '<span class="m">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b> · ':'')+(s.compte?(s.vu?'Vu '+minus(quand(s.vu)):'Compte créé, jamais connecté'):'Pas encore invité')+(c.sheet_id?'':' · <span style="color:var(--rouge)">Sheet non relié</span>')+'</span></span>'+CHEV+'</div>'}
 
  function champ(id,lab,val,type,aide){return '<label class="ch">'+lab+'</label>'+(type==='area'?'<textarea id="'+id+'">'+h(val||'')+'</textarea>':'<input id="'+id+'" type="'+(type||'text')+'" value="'+h(val||'')+'">')+(aide?'<p class="doux pt" style="margin-top:4px">'+aide+'</p>':'')}
 
@@ -785,6 +790,7 @@ window.ADMIN=(function(){
   ouvrirF('<div class="fh">'+avatar(c.entreprise)+'<div style="min-width:0"><h2>'+h(c.entreprise)+'</h2><span class="doux pt">'+h(c.contact||'')+(c.email?' · '+h(c.email):'')+'</span></div><button class="x" onclick="fermer()">×</button></div>'+
   '<div class="deux"><a class="btn" href="'+CFG.base+h(c.slug)+'/">Voir comme le client</a><button class="btn l" onclick="ADMIN.copier(\''+id+'\')">Copier le lien</button></div>'+
   '<button class="btn l" style="margin-top:8px" onclick="ADMIN.inviter(\''+id+'\')">'+(s.compte?'Renvoyer un lien de mot de passe':'Envoyer l’invitation')+'</button>'+
+  (c.actif===false?'<div class="aide" style="margin-top:10px">Client archivé : le robot ne lit plus son Sheet. Son espace reste accessible.</div>':'')+
   '<div class="sect"><h3>Étapes du projet</h3><div class="bloc">'+ETAPES.map(function(x){var v=e[x[0]]||'';
    return '<div class="info"><span>'+h(x[1])+'</span><select onchange="ADMIN.etape(\''+id+'\',\''+x[0]+'\',this.value)">'+[['','À venir'],['cours','En cours'],['fait','Fait']].map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'}).join('')+'</div></div>'+
   '<div class="sect"><h3>Infos affichées au client</h3>'+champ('f_afaire','À faire de son côté (vide = rien)',c.a_faire,'area')+champ('f_rdv','Prochain RDV avec vous',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+champ('f_visio','Lien de la visio',c.prochain_rdv_lien)+
@@ -793,12 +799,41 @@ window.ADMIN=(function(){
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button></div>'+
   '<div class="sect"><h3>Livrables</h3>'+(liv.length?'<div class="bloc infos">'+liv.map(function(l){return '<div class="info"><span>'+h(l.titre)+'</span><button class="doux pt" onclick="ADMIN.suppr(\'livrables\','+JSON.stringify(l.id).replace(/"/g,'&quot;')+')">Retirer</button></div>'}).join('')+'</div>':'<p class="doux pt">Aucun.</p>')+
    champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_url','Lien (https://…)')+'<label class="ch">ou un fichier</label><input id="l_fi" type="file"><button class="btn l" style="margin-top:8px" onclick="ADMIN.livrable(\''+id+'\')">Ajouter le livrable</button></div>'+
-  '<div class="sect"><h3>Pubs à valider</h3>'+(pubs.length?'<div class="bloc infos">'+pubs.map(function(p){return '<div class="info"><span>'+h(p.titre)+(p.commentaire?'<br><small class="doux">« '+h(p.commentaire)+' »</small>':'')+'</span><span>'+h(lab[p.statut]||p.statut)+'</span></div>'}).join('')+'</div>':'<p class="doux pt">Aucune.</p>')+
+  '<div class="sect"><h3>Pubs à valider</h3>'+(pubs.length?'<div class="bloc infos">'+pubs.map(function(p){return '<div class="info"><span>'+h(p.titre)+'<br><small class="doux">'+h(lab[p.statut]||p.statut)+(p.commentaire?' · « '+h(p.commentaire)+' »':'')+'</small></span><span><button class="doux pt" onclick="ADMIN.modifPub(\''+p.id+'\')">Modifier</button> · <button class="doux pt" onclick="ADMIN.suppr(\'pubs\',\''+p.id+'\')">Retirer</button></span></div>'}).join('')+'</div>':'<p class="doux pt">Aucune.</p>')+
    champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script','Script (texte)','','area')+'<label class="ch">ou la vidéo</label><input id="p_fi" type="file" accept="video/*"><button class="btn l" style="margin-top:8px" onclick="ADMIN.pub(\''+id+'\')">Envoyer au client pour validation</button></div>'+
   '<div class="sect"><h3>Questionnaire de lancement</h3>'+(onb&&Object.keys(onb.reponses||{}).length?'<div class="bloc infos">'+ONB.map(function(et){return et.q.filter(function(q){return q[2]!=='depot'}).map(function(q){var v=(onb.reponses||{})[q[0]];if(v==null||v==='')return '';return '<div class="info"><span>'+h(q[1])+'</span><span>'+h(Array.isArray(v)?v.join(', '):v)+'</span></div>'}).join('')}).join('')+'</div>'+(onb.termine?'':'<p class="doux pt" style="margin-top:6px">En cours : étape '+((onb.etape||0)+1)+'/'+ONB.length+'</p>'):'<p class="doux pt">Pas encore commencé.</p>')+
    (fic.length?'<h3 style="margin-top:14px">Ses fichiers</h3><div class="bloc infos">'+fic.map(function(f){return '<div class="info"><span>'+h(f.nom||f.path)+'<br><small class="doux">'+h(f.categorie)+'</small></span><button class="doux pt" onclick="voirFichier(\''+h(f.path)+'\')">Ouvrir</button></div>'}).join('')+'</div>':'')+'</div>')}
 
- function ouvrirF(html){window.ouvrir(html)}
+ function ouvrirF(html){window.ouvrir(html);var c=A.clients.find(function(x){return x.id===A.ouvert});
+  if(c&&$('feuille').querySelector('.fh h2')&&$('feuille').querySelector('.fh h2').textContent===c.entreprise)$('feuille').insertAdjacentHTML('beforeend','<button class="deco" style="margin-top:24px" onclick="ADMIN.archiver(\''+c.id+'\')">'+(c.actif===false?'Réactiver ce client':'Archiver ce client')+'</button>')}
+ async function archiver(id){var c=A.clients.find(function(x){return x.id===id});var v=c.actif===false;
+  if(!v&&!confirm('Archiver '+c.entreprise+' ? Le robot arrête de lire son Sheet. Son espace reste accessible.'))return;
+  var r=await sb.from('clients').update({actif:v}).eq('id',id).select().single();if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);fermer();liste();toast(v?'Client réactivé':'Client archivé')}
+ async function modifPub(pid){var r=await sb.from('pubs').select('*').eq('id',pid).single();var p=r.data;if(!p)return;
+  ouvrirF('<div class="fh"><h2>Modifier la pub</h2><button class="x" onclick="ADMIN.fiche(\''+p.client_id+'\')">×</button></div>'+champ('m_titre','Titre',p.titre)+champ('m_script','Script',p.script,'area')+
+   '<label class="ch">Remplacer la vidéo'+(p.video_path?' (une vidéo est déjà en place)':'')+'</label><input id="m_fi" type="file" accept="video/*">'+
+   '<label class="ch" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="m_rev" style="width:auto" checked> Redemander la validation au client</label>'+
+   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Enregistrer</button>');
+  $('ok').onclick=async function(){$('ok').disabled=true;try{var c={titre:$('m_titre').value.trim()||p.titre,script:$('m_script').value.trim()||null};
+   var f=$('m_fi').files[0];if(f){S.client={id:p.client_id};toast('Envoi de la vidéo…');c.video_path=await deposer(f,'pub')}
+   if($('m_rev').checked){c.statut='a_valider';c.commentaire=null;c.repondu_le=null}
+   var u=await sb.from('pubs').update(c).eq('id',pid);if(u.error)throw new Error(u.error.message);toast('Pub mise à jour');fiche(p.client_id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
+ async function formation(){A.ouvert=null;S.dlg=true;var r=await sb.from('formations').select('*').is('client_id',null).order('ordre');var F=r.data||[];
+  ouvrirF('<div class="fh"><h2>Formation</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt">Visible par tous vos clients, dans Projet.</p>'+
+   (F.length?'<div class="bloc infos" style="margin-top:10px">'+F.map(function(f,i){return '<div class="info"><span>'+(i+1)+'. '+h(f.titre)+(f.detail?'<br><small class="doux">'+h(f.detail)+'</small>':'')+'</span><span>'+(i?'<button class="doux pt" onclick="ADMIN.monter(\''+f.id+'\')">Monter</button> · ':'')+'<button class="doux pt" onclick="ADMIN.supprF(\''+f.id+'\')">Retirer</button></span></div>'}).join('')+'</div>':'<p class="doux pt" style="margin-top:10px">Aucune vidéo.</p>')+
+   '<h3 style="margin-top:18px">Ajouter une vidéo</h3>'+champ('fo_titre','Titre (ex. : Comment rappeler un contact)')+champ('fo_det','Description courte')+champ('fo_url','Lien (YouTube non répertorié, Loom, Drive…)','','text','Vidéo de plus de 50 Mo : mettez-la sur YouTube en « non répertoriée » et collez le lien.')+
+   '<label class="ch">ou la vidéo (50 Mo max)</label><input id="fo_fi" type="file" accept="video/*"><div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:10px">Ajouter</button>');
+  $('ok').onclick=async function(){var t=$('fo_titre').value.trim(),url=$('fo_url').value.trim()||null,f=$('fo_fi').files[0];if(!t)return $('er').textContent='Indiquez un titre.';
+   if(!url&&!f)return $('er').textContent='Collez un lien ou choisissez une vidéo.';if(url&&!/^https:\/\//.test(url))return $('er').textContent='Le lien doit commencer par https://';
+   $('ok').disabled=true;try{var path=null;if(f){if(f.size>50*1048576)throw new Error('Vidéo trop lourde (50 Mo max) : passez par un lien YouTube.');toast('Envoi de la vidéo…');
+    path='commun/formation/'+Date.now()+'-'+f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80);var up=await sb.storage.from('clients').upload(path,f,{contentType:f.type||'video/mp4'});if(up.error)throw new Error(up.error.message)}
+    var o=F.length?Math.max.apply(null,F.map(function(x){return x.ordre||0}))+1:1;
+    var ins=await sb.from('formations').insert({client_id:null,titre:t,detail:$('fo_det').value.trim()||null,url:url,video_path:path,ordre:o});if(ins.error)throw new Error(ins.error.message);toast('Vidéo ajoutée');formation()}
+   catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
+ async function supprF(fid){if(!confirm('Retirer cette vidéo de la formation ?'))return;var r=await sb.from('formations').delete().eq('id',fid);if(r.error)return toast('Échec : '+r.error.message);formation()}
+ async function monter(fid){var r=await sb.from('formations').select('id,ordre').is('client_id',null).order('ordre');var F=r.data||[],i=F.findIndex(function(x){return x.id===fid});if(i<1)return;
+  F.forEach(function(x,j){x.ordre=j+1});var a=F[i-1].ordre;F[i-1].ordre=F[i].ordre;F[i].ordre=a;
+  await sb.from('formations').update({ordre:F[i].ordre}).eq('id',F[i].id);await sb.from('formations').update({ordre:F[i-1].ordre}).eq('id',F[i-1].id);formation()}
  async function etape(id,k,v){var c=A.clients.find(function(x){return x.id===id});var e=Object.assign({},c.etapes||{});if(v)e[k]=v;else delete e[k];
   var r=await sb.from('clients').update({etapes:e}).eq('id',id).select().single();if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);toast('Étape mise à jour')}
  async function sauver(id){var c=A.clients.find(function(x){return x.id===id});var sh=$('f_sheet').value.trim(),sid=sh?sheetId(sh):null;
@@ -819,7 +854,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,livrable:livrable,pub:pub,suppr:suppr,inviter:inviter,copier:copier};
+ return {archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,livrable:livrable,pub:pub,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
