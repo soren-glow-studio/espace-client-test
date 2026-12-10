@@ -969,7 +969,7 @@ window.ADMIN=(function(){
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
   carte('Avancement du projet','<div class="etapes-adm">'+ETAPES.map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
-   champ('f_afaire','À faire de son côté (affiché sur son accueil, vide = rien)',c.a_faire,'area')+champ('f_rdv','Prochain RDV avec vous',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
+   champ('f_afaire','À faire de son côté (affiché sur son accueil, vide = rien)',c.a_faire,'area')+champ('f_rdv','Prochain RDV avec vous (affiché sur son Accueil et dans Contact, vide = rien)',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
    '<button class="btn l" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>'))}
  function dansEspace(){return !!(S.client&&S.client.slug)}
  function retour(id){if(dansEspace())fermer();else fiche(id)}
