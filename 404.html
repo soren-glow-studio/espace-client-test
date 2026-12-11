@@ -803,6 +803,7 @@ function exporter(){
 var TI={partage:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',plusc:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
  pts:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',pts3:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
 function mApp(){return '<span class="m-ic glow">'+LOGO+'</span>'}
+var FL='<i class="fl-r"></i>';
 var TUTO={
  ios:[
   ['Ouvrez votre espace dans Safari','Le navigateur avec la boussole bleue. Pas Chrome, pas Gmail.',
@@ -825,17 +826,29 @@ var TUTO={
   ['Ouvrez l’appli depuis l’icône','L’icône Glow Studio est sur votre écran d’accueil.',
    '<div class="m-grille"><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="m-ic"></span><span class="hl rond">'+mApp()+'</span><span class="m-ic"></span><span class="m-ic"></span></div><div class="m-nom">Glow Studio</div>'],
   ['Touchez « Activer les alertes », puis « Autoriser »','C’est tout. Chaque nouveau contact sonne sur votre téléphone.',
-   '<div class="m-carte hl">'+svg('cloche')+'Activer les alertes</div><div class="m-alerte"><b>Autoriser Glow Studio à vous envoyer des notifications ?</b><div><span>Ne pas autoriser</span><span class="hl">Autoriser</span></div></div>']]};
-function ouvrirTuto(os){os=os||(/Android/i.test(navigator.userAgent)?'android':'ios');S.ouvert=null;S.dlg=true;
- ouvrir('<div class="fh"><h2>Recevoir les alertes</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt">Comme une vraie appli : une notification à chaque nouveau contact. 2 minutes, une seule fois.</p>'+
-  '<div class="puces" style="margin:14px 0 4px"><button class="puce'+(os==='ios'?' on':'')+'" onclick="ouvrirTuto(\'ios\')">iPhone</button><button class="puce'+(os==='android'?' on':'')+'" onclick="ouvrirTuto(\'android\')">Android</button></div>'+
+   '<div class="m-carte hl">'+svg('cloche')+'Activer les alertes</div><div class="m-alerte"><b>Autoriser Glow Studio à vous envoyer des notifications ?</b><div><span>Ne pas autoriser</span><span class="hl">Autoriser</span></div></div>']],
+ pc:[
+  ['Ouvrez votre espace dans Chrome, Edge ou Firefox','Sur votre ordinateur, depuis le lien que nous vous avons envoyé. Safari sur Mac fonctionne aussi.',
+   '<div class="m-nav"><div class="m-url cible">client.glow-studio-design.fr'+FL+'</div></div>'],
+  ['Cliquez sur « Activer les alertes »','Dans votre espace : bouton bleu sur l’Accueil, ou dans Paramètres.',
+   '<div class="m-carte cible">'+svg('cloche')+'Activer les alertes'+FL+'</div>'],
+  ['Cliquez sur « Autoriser »','Le navigateur affiche une petite fenêtre en haut à gauche, sous la barre d’adresse. Si vous cliquez « Bloquer », vous ne recevrez rien.',
+   fenetre('client.glow-studio-design.fr veut','<p class="m-pe">Afficher des notifications</p><div class="m-bt"><span class="bt">Bloquer</span><span class="bt cible bleu">Autoriser'+FL+'</span></div>')],
+  ['Gardez le navigateur ouvert','Chaque nouveau contact fait apparaître une notification en bas à droite de l’écran (Windows) ou en haut à droite (Mac), même si l’onglet est en arrière-plan. Navigateur fermé : rien ne s’affiche.',
+   '<div class="m-alerte cible"><b>Glow Studio : nouveau contact Jean Martin, Lyon</b>'+FL+'</div>'],
+  ['Mettez votre espace en favori','Appuyez sur Ctrl + D (Cmd + D sur Mac), puis « Terminé ». Il apparaîtra dans votre barre de favoris, un clic suffit pour y revenir.',
+   fenetre('Favori ajouté','<p class="m-pe">Nom : Glow Studio · Espace client</p><div class="m-bt"><span class="bt">Supprimer</span><span class="bt cible bleu">Terminé'+FL+'</span></div>')],
+  ['Mieux encore : installez-le comme une application','Chrome / Edge : l’icône d’écran avec une flèche, à droite de la barre d’adresse, puis « Installer ». L’espace s’ouvre alors dans sa propre fenêtre, avec une icône sur votre bureau.',
+   '<div class="m-nav"><div class="m-url a">client.glow-studio-design.fr<span class="cible">⤓'+FL+'</span></div><div class="m-li" style="margin-top:8px;background:#fff;border-radius:8px;padding:8px">Installer l’application « Glow Studio »</div></div>']]};
+function ouvrirTuto(os){os=os||(/Android/i.test(navigator.userAgent)?'android':/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'pc');S.ouvert=null;S.dlg=true;
+ ouvrir('<div class="fh"><h2>Recevoir les alertes</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt">Une notification à chaque nouveau contact, plus votre espace en favori. 2 minutes, une seule fois.</p>'+
+  '<div class="puces" style="margin:14px 0 4px"><button class="puce'+(os==='ios'?' on':'')+'" onclick="ouvrirTuto(\'ios\')">iPhone</button><button class="puce'+(os==='android'?' on':'')+'" onclick="ouvrirTuto(\'android\')">Android</button><button class="puce'+(os==='pc'?' on':'')+'" onclick="ouvrirTuto(\'pc\')">Ordinateur</button></div>'+
   '<div class="tuto">'+TUTO[os].map(function(e,i){return '<div class="t-et"><div class="t-tx"><span class="t-n">'+(i+1)+'</span><div><b>'+e[0]+'</b><p>'+e[1]+'</p></div></div><div class="mock">'+e[2]+'</div></div>'}).join('')+'</div>'+
   (etatAlertes()==='proposer'?'<button class="btn" style="margin-top:16px" onclick="activerAlertes().then(fermer)">'+svg('cloche')+'Activer les alertes maintenant</button>':''))}
 
 /* ---------- Avant l'appel d'onboarding : TeamViewer + accès Facebook ---------- */
 var TV_PAGE={win:'https://www.teamviewer.com/fr/download/windows/',mac:'https://www.teamviewer.com/fr/download/macos/'};
 var TV_DIRECT={win:'https://download.teamviewer.com/download/TeamViewerQS_x64.exe',mac:'https://download.teamviewer.com/download/TeamViewerQS.dmg'};
-var FL='<i class="fl-r"></i>';
 function fenetre(titre,corps,mac){return '<div class="m-win'+(mac?' mac':'')+'"><div class="m-wt">'+(mac?'<i></i><i></i><i></i>':'')+'<span>'+titre+'</span>'+(mac?'':'<em>— ▢ ✕</em>')+'</div><div class="m-wc">'+corps+'</div></div>'}
 var PREPA={
  tv:{titre:'Installer TeamViewer',sous:'Le jour de l’appel, on prend la main sur votre ordinateur pour tout installer à votre place. Vous n’avez rien à faire d’autre. 3 minutes.',
@@ -1152,11 +1165,12 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne'),sb.from('profils').select('client_id,vu_le').eq('role','client')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne'),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
    s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
   (r[2].data||[]).forEach(function(p){var s=A.stats[p.client_id]=A.stats[p.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};if(p.vu_le&&(!s.vu||D(p.vu_le)>D(s.vu)))s.vu=p.vu_le;s.compte=true});
+  (r[3].data||[]).forEach(function(a){var s=A.stats[a.client_id]=A.stats[a.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};s.alertes=Number(a.n)});
   liste()}
 
  function liste(){
@@ -1176,6 +1190,7 @@ window.ADMIN=(function(){
    '<div><span>Espace créé</span><b>'+depuis(cree)+'</b><small>'+cree.toLocaleDateString('fr-FR')+'</small></div>'+
    '<div><span>Campagnes actives</span><b>'+nc+'</b><small>avec un lead cette semaine</small></div>'+
    '<div><span>Contacts cette semaine</span><b>'+(s.sem||0)+'</b><small>'+(s.rdv||0)+' RDV · '+(s.ventes||0)+' vente'+((s.ventes||0)>1?'s':'')+(s.ca?' ('+euros(s.ca)+')':'')+'</small></div></div>'+
+   '<div class="cc-g" style="margin-top:8px"><div><span>Alertes sur le téléphone / PC</span><b style="color:var('+(s.alertes?'--vert':'--doux')+')">'+(s.alertes?'Activées ('+s.alertes+' appareil'+(s.alertes>1?'s':'')+')':(s.compte?'Pas activées':'Pas encore'))+'</b></div></div>'+
    ((s.acc||!c.sheet_id)?'<p class="cc-al">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b>':'')+(s.acc&&!c.sheet_id?' · ':'')+(c.sheet_id?'':'<span style="color:var(--rouge)">Sheet non relié</span>')+'</p>':'')+
    '<div class="deux cc-b"><button class="btn l petit" onclick="ADMIN.fiche(\''+c.id+'\')">Détail client</button><a class="btn petit" href="'+CFG.base+h(c.slug)+'/">'+svg('play')+'Vue client</a></div></div>'}
 
