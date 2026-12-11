@@ -559,6 +559,12 @@ body.menu .tiroir a{opacity:1;transform:none}
 .lg-barre i::after{content:"";position:absolute;right:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(120,160,255,.95)}
 @media(max-width:560px){.lg-mot{font-size:16px;letter-spacing:.38em}}
 .lg-prog{left:0;right:0;margin:0 auto;transform:none}
+
+.ver{margin-top:14px;border:1px solid var(--bord2);border-radius:16px;padding:4px 14px 14px;background:var(--carte)}
+.ver summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 0}
+.ver summary::-webkit-details-marker{display:none}
+.ver-n{font-weight:700;font-size:15px}
+.ver:not([open]) summary::after{content:"Voir";color:var(--clair);font-size:12px}
 </style>
 </head>
 <body>
@@ -1168,13 +1174,18 @@ function ouvrirLivrable(id){var l=S.livrables.find(function(x){return x.id===id}
 function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.pubType=type||S.pubType;rPubsF()}
 function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
  var lab={a_valider:['À valider','s-nouveau'],validee:['Validée','s-vendu'],a_modifier:['Modifications demandées','s-nrp']};
- ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos créations':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+
-  '<div class="pile" style="margin-top:14px">'+liste.map(function(p){return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
+ var carte=function(p){return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
   rMedias((p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(p.medias||[]))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
   (p.script?'<div class="script">'+h(p.script)+'</div>':'')+
   (p.commentaire?'<p class="pt" style="margin-top:10px"><span class="doux">Votre demande :</span> '+h(p.commentaire)+'</p>':'')+
   (S.admin?'<div class="adm-liens"><button class="adm-lien" onclick="ADMIN.modifPub(\''+p.id+'\')">Modifier</button><button class="adm-lien" onclick="ADMIN.suppr(\'pubs\',\''+p.id+'\')">Retirer</button></div>':'')+
-  (p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>':'')+'</div>'}).join('')+'</div>');
+  (p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>':'')+'</div>'};
+ var vers=[];liste.forEach(function(p){var v=p.version||1;if(vers.indexOf(v)<0)vers.push(v)});vers.sort(function(a,b){return b-a});
+ var corps=vers.map(function(v,ix){var l=liste.filter(function(p){return (p.version||1)===v});
+  var tete='<span class="ver-n">Version '+v+'</span><span class="doux">'+(ix===0?'En cours':'Historique')+' · '+l.length+' '+(l.length>1?'éléments':'élément')+' · '+new Date(l.reduce(function(m,p){return p.cree_le<m?p.cree_le:m},l[0].cree_le)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>';
+  return vers.length===1?'<div class="pile" style="margin-top:14px">'+l.map(carte).join('')+'</div>':
+   '<details class="ver"'+(ix===0?' open':'')+'><summary>'+tete+'</summary><div class="pile" style="margin-top:12px">'+l.map(carte).join('')+'</div></details>'}).join('');
+ ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos créations':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+corps);
  chargerMedias()}
 async function chargerVideos(){document.querySelectorAll('video[data-v]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.v);if(x)v.src=x}})}
 function avisPub(id,ok){
@@ -1333,13 +1344,14 @@ window.ADMIN=(function(){
    champ('t_titre','La tâche (ex. : Envoyer 10 photos de chantiers)')+champ('t_det','Précision (facultatif)')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
   $('ok').onclick=async function(){var t=$('t_titre').value.trim();if(!t)return $('er').textContent='Écrivez la tâche.';$('ok').disabled=true;
    var r=await sb.from('taches').insert({client_id:id,titre:t,detail:$('t_det').value.trim()||null});if(r.error){$('ok').disabled=false;return $('er').textContent=r.error.message}toast('Tâche ajoutée');apres(id)}}
- function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';
+ function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';var vs=(S.pubs||[]).filter(function(p){return (p.type==='script')===!cre}).map(function(p){return p.version||1}),vmax=vs.length?Math.max.apply(null,vs):0;
+  var selV='<label class="ch">Version</label><select id="p_ver">'+(vmax?'<option value="'+vmax+'">Version '+vmax+' (en cours) : ajouter à ce lot</option><option value="'+(vmax+1)+'">Nouvelle version '+(vmax+1)+' (après retour du client)</option>':'<option value="1">Version 1 (premier lot)</option>')+'</select>';
   ouvrirF('<div class="fh"><h2>'+(cre?'Envoyer une création':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">'+(cre?'Vidéo, image ou carrousel. ':'')+'Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
-   champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script',cre?'Texte de la pub (facultatif)':'Le script','','area')+FICH+
+   selV+champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script',cre?'Texte de la pub (facultatif)':'Le script','','area')+FICH+
    champ('p_url','ou un lien (Drive, WeTransfer… pour les gros fichiers)')+
    '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Envoyer au client</button>');suiviFichiers();
   $('ok').onclick=async function(){var t=$('p_titre').value.trim();if(!t)return $('er').textContent='Indiquez un titre.';
-   var c={client_id:id,titre:t,statut:'a_valider',type:cre?'creation':'script',script:$('p_script').value.trim()||null,video_url:$('p_url').value.trim()||null};
+   var c={client_id:id,titre:t,statut:'a_valider',version:+$('p_ver').value,type:cre?'creation':'script',script:$('p_script').value.trim()||null,video_url:$('p_url').value.trim()||null};
    if(!c.script&&!$('x_fi').files.length&&!c.video_url)return $('er').textContent=cre?'Ajoutez un fichier ou un lien.':'Collez le script ou ajoutez un fichier.';
    $('ok').disabled=true;try{c.medias=await envoyerFichiers(id,'pub');
     var r=await sb.from('pubs').insert(c);if(r.error)throw new Error(r.error.message);toast('Envoyée au client');apres(id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
