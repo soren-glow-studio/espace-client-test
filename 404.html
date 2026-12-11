@@ -1200,7 +1200,8 @@ function rContact(){var c=S.client;
 /* ---------- Appli installable ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register(CFG.base+'sw.js').catch(function(){});
 setInterval(function(){if(S.client&&!S.ouvert&&!document.hidden)rendre();if(S.client&&!S.admin&&!document.hidden)sb.rpc('marquer_vu').then(function(){})},60000);
-demarrer().catch(function(e){console.error(e);ecranCnx('login')});
+var VU=0;try{VU=sessionStorage.getItem('intro')}catch(e){}
+new Promise(function(r){if(VU)r();else{try{sessionStorage.setItem('intro','1')}catch(e){}setTimeout(r,2400)}}).then(demarrer).catch(function(e){console.error(e);ecranCnx('login')});
 </script>
 <script>/* ---------- Page admin (Soren) : clients, invitations, étapes, livrables, pubs, réponses ---------- */
 window.ADMIN=(function(){
