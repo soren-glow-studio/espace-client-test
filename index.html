@@ -509,10 +509,25 @@ body.menu .tiroir a{opacity:1;transform:none}
 @keyframes tdraw{to{stroke-dashoffset:0}}
 @keyframes tring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
 @keyframes tslide{to{opacity:0;transform:translateX(24px)}}
+
+.charge{position:fixed;inset:0;z-index:50;min-height:0;flex-direction:column;gap:18px;background:radial-gradient(600px 420px at 75% 8%,rgba(86,140,255,.18),transparent 60%),radial-gradient(520px 420px at 10% 100%,rgba(47,99,255,.12),transparent 60%),var(--fond,#070b17);animation:lgdrift 12s ease-in-out infinite alternate}
+.charge small{letter-spacing:.2em;text-transform:uppercase;font-size:11px;opacity:0;animation:lgup .6s .9s forwards}
+.lg{position:relative;width:120px;height:104px;animation:lgup .6s both}
+.lg svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 22px rgba(80,130,255,.55));animation:lgpulse 2.4s 1.4s ease-in-out infinite}
+.lg-t{fill:rgba(47,99,255,0);stroke:#9db8ff;stroke-width:9;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:lgdraw 1.3s ease-in-out forwards,lgfill .6s 1s forwards}
+.lg-b{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='140 190 744 644'><path d='M334 204H690L779 358H423L334 512L423 666H245L156 512ZM512 512H868L690 820H512L601 666Z'/></svg>") center/100% 100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='140 190 744 644'><path d='M334 204H690L779 358H423L334 512L423 666H245L156 512ZM512 512H868L690 820H512L601 666Z'/></svg>") center/100% 100% no-repeat;transform:translateX(-120%);animation:lgshine 1.1s 1.5s ease-in-out infinite;animation-iteration-count:2}
+@keyframes lgdraw{to{stroke-dashoffset:0}}
+@keyframes lgfill{to{fill:url(#lgg);stroke:#c9d8ff}}
+@keyframes lgpulse{50%{filter:drop-shadow(0 0 38px rgba(80,130,255,.9))}}
+@keyframes lgshine{to{transform:translateX(120%)}}
+@keyframes lgup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes lgdrift{to{background-position:6% 4%,-4% -3%,0 0}}
+.charge{display:flex;align-items:center;justify-content:center}
+.lg-b{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="app"><div class="charge">Chargement…</div></div>
+<div id="app"><div class="charge"><div class="lg"><svg viewBox="140 190 744 644"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa2ff"/><stop offset="1" stop-color="#2f63ff"/></linearGradient></defs><path class="lg-t" pathLength="1" d="M334 204H690L779 358H423L334 512L423 666H245L156 512ZM512 512H868L690 820H512L601 666Z"/></svg><i class="lg-b"></i></div><small>Chargement…</small></div></div>
 <div class="voile" id="voile"><div class="feuille" id="feuille"></div></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
