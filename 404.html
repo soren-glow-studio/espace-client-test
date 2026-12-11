@@ -492,6 +492,12 @@ body.menu .tiroir a{opacity:1;transform:none}
 
 .etat-al{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
 .etat-al:empty{display:none}.etat-al.ok{color:#6ee7b7;background:rgba(52,211,153,.12)}.etat-al.warn{color:#fbbf24;background:rgba(251,191,36,.12)}
+
+.zone-danger{margin-top:28px;padding:14px;border-radius:16px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.06)}
+.zone-danger b{color:#fca5a5;font-size:14px}.zone-danger p{margin:6px 0 12px;font-size:13px;color:var(--doux)}
+.btn-danger{font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;color:#fff;background:#dc2626;border:0;cursor:pointer}
+.btn-danger:disabled{opacity:.35;cursor:not-allowed}.btn-danger.plein{width:100%;margin-top:14px}
+.nom-conf{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-weight:600;user-select:all}
 </style>
 </head>
 <body>
@@ -1275,7 +1281,18 @@ window.ADMIN=(function(){
    catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
 
  function ouvrirF(html){window.ouvrir(html);var c=A.clients.find(function(x){return x.id===A.ouvert});
-  if(c&&$('feuille').querySelector('.fh h2')&&$('feuille').querySelector('.fh h2').textContent===c.entreprise)$('feuille').insertAdjacentHTML('beforeend','<button class="deco" style="margin-top:24px" onclick="ADMIN.archiver(\''+c.id+'\')">'+(c.actif===false?'Réactiver ce client':'Archiver ce client')+'</button>')}
+  if(c&&$('feuille').querySelector('.fh h2')&&$('feuille').querySelector('.fh h2').textContent===c.entreprise)$('feuille').insertAdjacentHTML('beforeend','<button class="deco" style="margin-top:24px" onclick="ADMIN.archiver(\''+c.id+'\')">'+(c.actif===false?'Réactiver ce client':'Archiver ce client')+'</button>'+'<div class="zone-danger"><b>Zone dangereuse</b><p>Supprimer l’espace efface pour toujours ses contacts, fichiers, pubs et son accès. Impossible à annuler.</p><button class="btn-danger" onclick="ADMIN.supprimerEspace(\''+c.id+'\')">Supprimer cet espace…</button></div>')}
+ function supprimerEspace(id){var c=A.clients.find(function(x){return x.id===id});if(!c)return;
+  if(!confirm('Supprimer définitivement l’espace « '+c.entreprise+' » ?\n\nTous ses contacts, fichiers, pubs et son accès seront effacés. Impossible à annuler.\n\n(Pour garder ses données, choisissez plutôt « Archiver ».)'))return;
+  ouvrirF('<div class="fh"><h2>Dernière vérification</h2><button class="x" onclick="ADMIN.fiche(\''+id+'\')">×</button></div>'+
+   '<p class="pt">Pour confirmer, tapez le nom exact de l’espace :</p><p class="nom-conf">'+h(c.entreprise)+'</p><input id="conf_nom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+h(c.entreprise)+'">'+
+   '<div class="err" id="er"></div><button class="btn-danger plein" id="conf_ok" disabled>Supprimer définitivement</button><button class="btn l" style="margin-top:10px" onclick="ADMIN.fiche(\''+id+'\')">Annuler</button>');
+  var inp=$('conf_nom'),ok=$('conf_ok');inp.oninput=function(){ok.disabled=inp.value.trim()!==c.entreprise.trim()};
+  ok.onclick=async function(){if(inp.value.trim()!==c.entreprise.trim())return;ok.disabled=true;ok.textContent='Suppression…';
+   var r=await sb.rpc('supprimer_client',{p_id:id,p_nom:inp.value.trim()});
+   if(r.error){ok.disabled=false;ok.textContent='Supprimer définitivement';$('er').textContent='Échec : '+r.error.message;return}
+   var ch=r.data||[];for(var i=0;i<ch.length;i+=100)await sb.storage.from('clients').remove(ch.slice(i,i+100));
+   A.clients=A.clients.filter(function(x){return x.id!==id});fermer();liste();toast('Espace supprimé')}}
  async function archiver(id){var c=A.clients.find(function(x){return x.id===id});var v=c.actif===false;
   if(!v&&!confirm('Archiver '+c.entreprise+' ? Le robot arrête de lire son Sheet. Son espace reste accessible.'))return;
   var r=await sb.from('clients').update({actif:v}).eq('id',id).select().single();if(r.error)return toast('Échec : '+r.error.message);Object.assign(c,r.data);fermer();liste();toast(v?'Client réactivé':'Client archivé')}
@@ -1318,7 +1335,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ return {basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
