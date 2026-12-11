@@ -489,6 +489,9 @@ body.menu .tiroir a{opacity:1;transform:none}
 .h-par{width:34px;height:34px;margin-left:4px;display:grid;place-items:center;border-radius:10px;color:var(--doux)}
 .h-par:hover{color:#fff;background:rgba(255,255,255,.06)}
 }
+
+.etat-al{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
+.etat-al:empty{display:none}.etat-al.ok{color:#6ee7b7;background:rgba(52,211,153,.12)}.etat-al.warn{color:#fbbf24;background:rgba(251,191,36,.12)}
 </style>
 </head>
 <body>
@@ -680,7 +683,7 @@ function coquille(){
  '<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i><span class="pt-badge" id="b-menu"></span></button></div></header>'+
  '<div class="m-voile" id="mvoile"></div><aside class="tiroir" id="tiroir" aria-hidden="true"><div class="t-haut"><span class="t-logo">'+avatar(S.client.entreprise)+'</span><div><small>ESPACE CLIENT</small><b>'+h(S.client.entreprise)+'</b></div><button class="t-x" id="tx" aria-label="Fermer">'+svg('x')+'</button></div>'+
  '<nav class="t-nav onglets">'+PAGES.map(function(p,i){return '<a href="#" data-p="'+p[0]+'" style="--i:'+i+'"><span class="t-ic">'+svg(p[0]==='contact'?'tel':p[0])+'</span>'+p[1]+'<span class="badge" id="b-'+p[0]+'"></span></a>'}).join('')+'</nav>'+
- '<div class="t-bas"><a href="#" onclick="fermerMenu();ouvrirParams();return false" style="--i:5"><span class="t-ic">'+svg('reglages')+'</span>Paramètres</a><a href="#" onclick="fermerMenu();ouvrirTuto();return false" style="--i:6"><span class="t-ic">'+svg('cloche')+'</span>Recevoir les alertes</a><a href="#" class="t-sortir" onclick="sortir();return false" style="--i:7"><span class="t-ic">'+svg('sortir')+'</span>Se déconnecter</a><p>Glow Studio · votre agence</p></div></aside>'+
+ '<div class="t-bas"><a href="#" onclick="fermerMenu();ouvrirParams();return false" style="--i:5"><span class="t-ic">'+svg('reglages')+'</span>Paramètres</a><a href="#" onclick="fermerMenu();ouvrirTuto();return false" style="--i:6"><span class="t-ic">'+svg('cloche')+'</span>Recevoir les alertes<em class="etat-al"></em></a><a href="#" class="t-sortir" onclick="sortir();return false" style="--i:7"><span class="t-ic">'+svg('sortir')+'</span>Se déconnecter</a><p>Glow Studio · votre agence</p></div></aside>'+
  '<main class="w">'+PAGES.map(function(p){return '<section class="page" id="p-'+p[0]+'"></section>'}).join('')+'</main>'+
  '<button class="plus" id="plus" aria-label="Ajouter un contact">'+svg('plus')+'</button>';
  document.querySelectorAll('[data-p]').forEach(function(a){a.onclick=function(e){e.preventDefault();page(a.dataset.p)}});
@@ -701,6 +704,7 @@ function rendre(){if(!S.client||!$('p-accueil'))return;
  var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}).length;
  $('b-leads').textContent=nv||'';$('b-agenda').textContent=aResultat().length||'';
  $('b-projet').textContent=(pubsAValider().length+(S.onb.termine?0:1))||'';
+ var EA={ok:['Activées','ok'],proposer:['À activer','warn'],bloque:['Bloquées','warn'],ios:['À installer','warn']},ea=EA[etatAlertes()];document.querySelectorAll('.etat-al').forEach(function(e){e.textContent=ea?ea[0]:'';e.className='etat-al '+(ea?ea[1]:'')});
  document.querySelectorAll('[data-b]').forEach(function(b){var s=$('b-'+b.dataset.b);b.textContent=s?s.textContent:''});
  var tot=['leads','agenda','projet'].reduce(function(s,k){return s+(+$('b-'+k).textContent||0)},0);$('b-menu').classList.toggle('on',tot>0);
  if(S.ouvert)rFiche()}
