@@ -802,8 +802,8 @@ function exporter(){
  var cel=function(v){v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  var dt=function(x){return x?new Date(x).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):''};
  var rep=function(r){if(!r)return '';if(Array.isArray(r))return r.map(function(x){return typeof x==='object'?Object.values(x).join(' : '):x}).join(' | ');if(typeof r==='object')return Object.keys(r).map(function(k){return k+' : '+r[k]}).join(' | ');return r};
- var L=[['Reçu le','Nom','Téléphone','E-mail','Ville','Code postal','Statut','Rappel','RDV','Adresse du RDV','Montant (€)','Notes','Pub','Réponses au formulaire']];
- S.leads.forEach(function(l){L.push([dt(l.recu_le),l.nom,l.telephone,l.email,l.ville,l.code_postal,stLab(l),dt(l.rappel_le),dt(l.rdv_le),l.rdv_adresse,l.montant,l.notes,l.pub,rep(l.reponses)])});
+ var L=[['Reçu le','Nom','Téléphone','E-mail','Ville','Code postal','Statut','Rappel','RDV','Adresse du RDV','Montant (€)','Objection','Notes','Pub','Réponses au formulaire']];
+ S.leads.forEach(function(l){L.push([dt(l.recu_le),l.nom,l.telephone,l.email,l.ville,l.code_postal,stLab(l),dt(l.rappel_le),dt(l.rdv_le),l.rdv_adresse,l.montant,l.objection,l.notes,l.pub,rep(l.reponses)])});
  var csv='﻿'+L.map(function(r){return r.map(cel).join(';')}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  a.download='contacts-'+(S.client.slug||'glow').split('-').slice(0,-1).join('-')+'-'+new Date().toISOString().slice(0,10)+'.csv';
@@ -937,6 +937,9 @@ async function ouvrirLead(id){S.ouvert=id;S.choix=null;S.dlg=null;history.replac
 async function chargerActs(id){var r=await sb.from('activites').select('*').eq('lead_id',id).order('le',{ascending:false});S.acts[id]=r.data||[];if(S.ouvert===id&&!S.dlg)rFiche()}
 var CHOIX=['nrp','a_rappeler','rdv','rdv_non_honore','devis_envoye','devis_accepte','devis_refuse','perdu','hors_zone'];
 var GARDE=['note','dt','ad','mt'];
+var OBJ=['Trop cher','Compare avec d’autres devis','Doit réfléchir ou en parler','Pas le bon moment','Déjà équipé ou déjà fait','Pas de budget ou de financement','Ne se souvient pas de sa demande','Autre'],OBJ_STATUTS=['a_rappeler','devis_refuse','perdu'];
+function objChoix(o){S.obj=S.obj===o?null:o;document.querySelectorAll('#objs .puce').forEach(function(b){b.classList.toggle('on',b.dataset.o===S.obj)})}
+function blocObj(l){return OBJ_STATUTS.indexOf(S.choix)<0?'':'<label class="ch">Objection du contact (facultatif)</label><div class="puces" id="objs" style="flex-wrap:wrap">'+OBJ.map(function(o){return '<button type="button" class="puce'+(S.obj===o?' on':'')+'" data-o="'+h(o)+'" onclick="objChoix(this.dataset.o)">'+h(o)+'</button>'}).join('')+'</div>'}
 function rFiche(){
  if(S.dlg)return;var l=S.leads.find(function(x){return x.id===S.ouvert});if(!l)return fermer();
  var t=telNum(l.telephone),passe=l.statut==='rdv'&&l.rdv_le&&D(l.rdv_le)<Date.now()-30*6e4;
@@ -951,7 +954,7 @@ function rFiche(){
   (passe?'<p class="aide">Le RDV du '+h(minus(quandF(l.rdv_le)))+' est passé : choisissez le résultat.</p>':'')+
   '<label class="ch">1. Statut <em>*</em></label><select id="stsel" class="stsel" onchange="choisir(this.value)"><option value=""'+(S.choix?'':' selected')+' disabled>Choisir le statut…</option>'+CHOIX.map(function(k){
    return '<option value="'+k+'"'+(S.choix===k?' selected':'')+'>'+ST[k]+(l.statut===k?' (actuel)':'')+'</option>'}).join('')+'</select>'+
-  '<div id="extra">'+extra(S.choix,l)+'</div>'+
+  '<div id="extra">'+extraFull(S.choix,l)+'</div>'+
   '<label class="ch">2. Note <em>*</em></label><textarea id="note" placeholder="Ce qu’il a dit, ce qui est prévu… (ex. : maison de 120 m², rappeler après 18 h)"></textarea>'+
   '<div class="err" id="er"></div><button class="btn" id="ok" onclick="enregistrer()">Enregistrer</button></div>';
  var acts=S.acts[l.id];
@@ -961,6 +964,7 @@ function rFiche(){
  if(l.rdv_adresse)inf.push(['Adresse',l.rdv_adresse]);
  if(l.rappel_le&&l.statut==='a_rappeler')inf.push(['À rappeler',quandF(l.rappel_le)]);
  if(l.montant!=null&&(l.statut==='devis_accepte'||l.statut==='devis_envoye'))inf.push([l.statut==='devis_accepte'?'Montant signé':'Montant du devis',euros(l.montant)]);
+ if(l.objection&&OBJ_STATUTS.indexOf(l.statut)>=0)inf.push(['Objection',l.objection]);
  if(l.dernier_contact)inf.push(['Dernier contact',quand(l.dernier_contact)]);
  if(l.telephone)inf.push(['Téléphone',l.telephone]);if(l.email)inf.push(['E-mail',l.email]);
  if(l.ville||l.code_postal)inf.push(['Ville',[l.code_postal,l.ville].filter(Boolean).join(' ')]);
@@ -985,15 +989,17 @@ function extra(k,l){var d=new Date();
   '<label class="ch">Le devis signé (photo ou fichier)</label><label class="depot">'+svg('plus')+'Ajouter le devis<input id="fi" type="file"></label><p class="doux pt" id="fn" style="margin-top:6px"></p></div>';
  if(k==='devis_envoye')return '<div class="sous-ch"><label class="ch">Montant du devis (€ TTC, facultatif)</label><input id="mt" type="number" inputmode="decimal" min="0" step="1" value="'+h(l.montant||'')+'" placeholder="Ex. : 12500"></div>';
  return ''}
+function extraFull(k,l){var e=extra(k,l);if(OBJ_STATUTS.indexOf(k)<0)return e;S.choix=k;var o=blocObj(l);return e?e.replace(/<\/div>$/,o+'</div>'):'<div class="sous-ch">'+o+'</div>'}
 function choisir(k){var l=S.leads.find(function(x){return x.id===S.ouvert});S.choix=k;
  if($('stsel'))$('stsel').value=k;
- $('extra').innerHTML=extra(k,l);if($('fi'))$('fi').onchange=function(){$('fn').textContent=this.files[0]?this.files[0].name:''};
+ S.obj=OBJ_STATUTS.indexOf(k)>=0&&l.objection&&OBJ.indexOf(l.objection)>=0?l.objection:null;$('extra').innerHTML=extraFull(k,l);if($('fi'))$('fi').onchange=function(){$('fn').textContent=this.files[0]?this.files[0].name:''};
  if($('er'))$('er').textContent=''}
 function rapp(o){var d=new Date();if(o==='1')d.setHours(d.getHours()+1);if(o==='s')d.setHours(18,0,0,0);if(o==='d'){d.setDate(d.getDate()+1);d.setHours(10,0,0,0)}$('dt').value=locVal(d)}
 async function enregistrer(){var l=S.leads.find(function(x){return x.id===S.ouvert}),s=S.choix,note=$('note').value.trim(),er=$('er');
  if(!s){er.textContent='Choisissez un statut.';return}
  if(!note){er.textContent='Écrivez une note : même courte, elle vous servira au prochain appel.';$('note').focus();return}
  var c={statut:s,notes:((l.notes?l.notes+'\n':'')+note).slice(-8000)};
+ if(OBJ_STATUTS.indexOf(s)>=0)c.objection=S.obj||null;
  if(s==='nrp')c.tentatives=l.statut==='nrp'?(l.tentatives||0)+1:1;
  if(s==='rdv'){var v=$('dt').value;if(!v){er.textContent='Choisissez la date du RDV.';return}c.rdv_le=new Date(v).toISOString();c.rdv_adresse=$('ad').value.trim()||null}
  if(s==='a_rappeler'){var w=$('dt').value;c.rappel_le=w?new Date(w).toISOString():null}
@@ -1002,7 +1008,7 @@ async function enregistrer(){var l=S.leads.find(function(x){return x.id===S.ouve
  $('ok').disabled=true;
  try{if(s==='devis_accepte'&&$('fi').files[0])c.devis_path=await deposer($('fi').files[0],'devis',l.id);
   var meme=l.statut===s,r=await sb.from('leads').update(c).eq('id',l.id).select().single();if(r.error)throw new Error(r.error.message);
-  await sb.from('activites').insert({lead_id:l.id,client_id:l.client_id,type:'note',detail:meme?{texte:note,statut:s}:{texte:note}});
+  await sb.from('activites').insert({lead_id:l.id,client_id:l.client_id,type:'note',detail:Object.assign(meme?{texte:note,statut:s}:{texte:note},c.objection?{objection:c.objection}:{})});
   var i=S.leads.findIndex(function(x){return x.id===l.id});S.leads[i]=r.data;S.choix=null;$('note').value='';
   toast(stLab(r.data)+' · '+heure(new Date()));rendre();chargerActs(l.id)}
  catch(e){er.textContent='Échec : '+e.message}
@@ -1010,7 +1016,7 @@ async function enregistrer(){var l=S.leads.find(function(x){return x.id===S.ouve
 function ligneAct(a){var d=a.detail||{},t;
  if(a.type==='recu')t='Contact reçu'+(d.pub?' (pub « '+h(d.pub)+' »)':'');
  else if(a.type==='statut'){t=d.vers&&d.vers!==d.de?'Statut : <b>'+h(ST[d.vers]||d.vers)+'</b>':'Mise à jour';if(d.rdv_le)t+=' · RDV '+h(quandF(d.rdv_le));if(d.rappel_le)t+=' · rappel '+h(quandF(d.rappel_le));if(d.montant!=null)t+=' · '+h(euros(d.montant))}
- else if(a.type==='note')t=(d.statut?'Toujours <b>'+h(ST[d.statut]||d.statut)+'</b> · ':'')+'Note : '+h(d.texte||'');
+ else if(a.type==='note')t=(d.statut?'Toujours <b>'+h(ST[d.statut]||d.statut)+'</b> · ':'')+'Note : '+h(d.texte||'')+(d.objection?' · Objection : <b>'+h(d.objection)+'</b>':'');
  else t={appel:'Appel lancé',sms:'SMS ouvert',whatsapp:'WhatsApp ouvert',email:'E-mail ouvert'}[a.type]||h(a.type);
  return '<div>'+t+'<small>'+h(quandF(a.le))+'</small></div>'}
 async function maj(champs,msg){var id=S.ouvert;var r=await sb.from('leads').update(champs).eq('id',id).select().single();
