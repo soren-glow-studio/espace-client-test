@@ -498,6 +498,17 @@ body.menu .tiroir a{opacity:1;transform:none}
 .btn-danger{font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;color:#fff;background:#dc2626;border:0;cursor:pointer}
 .btn-danger:disabled{opacity:.35;cursor:not-allowed}.btn-danger.plein{width:100%;margin-top:14px}
 .nom-conf{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-weight:600;user-select:all}
+
+.tbox{position:relative}
+.tbox.pop{background:var(--vert);border-color:var(--vert);animation:tpop .45s cubic-bezier(.3,1.6,.5,1)}
+.tbox.pop svg{stroke-dasharray:24;stroke-dashoffset:24;animation:tdraw .35s .12s ease-out forwards}
+.tbox.pop::after{content:"";position:absolute;inset:-2px;border-radius:10px;border:2px solid var(--vert);animation:tring .7s ease-out forwards;pointer-events:none}
+.tache.anim .ttx b{text-decoration:line-through;color:var(--doux);transition:color .3s}
+.tache.anim{animation:tslide .35s .55s ease-in forwards}
+@keyframes tpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes tdraw{to{stroke-dashoffset:0}}
+@keyframes tring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+@keyframes tslide{to{opacity:0;transform:translateX(24px)}}
 </style>
 </head>
 <body>
@@ -755,13 +766,14 @@ function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_activ
  if(nv.length)t.push({auto:1,titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
  if(res.length)t.push({auto:1,titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
  if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
- if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"ouvrirPrepa('tv')"});
-  if(!prepaFaite('fb'))t.push({auto:1,titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"ouvrirPrepa('fb')"})}
+ if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"versEtape('onboarding')"});
+  if(!prepaFaite('fb'))t.push({auto:1,titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"versEtape('onboarding')"})}
  if(!o.termine)t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
  var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
- if(ta.indexOf('scripts')>=0&&sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
- if(ta.indexOf('pubs')>=0&&cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
+ if(sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
+ if(cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
  if(al==='proposer')t.push({auto:1,titre:'Activer les alertes nouveaux contacts',detail:'Prévenu sur ce téléphone dès qu’un contact arrive.',js:'activerAlertes()'});
+ if(al==='bloque')t.push({auto:1,titre:'Débloquer les alertes',detail:'Elles sont bloquées sur cet appareil. Tuto en images.',js:"ouvrirTuto()"});
  if(al==='ios')t.push({auto:1,titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
  return t}
 function versEtape(k){page('projet');setTimeout(function(){var li=document.querySelector('#p-projet li[data-k="'+k+'"]');if(!li)return;li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.add('flash');setTimeout(function(){li.classList.remove('flash')},2200)},80)}
@@ -769,15 +781,17 @@ function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fa
  return a.concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
 function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
 function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':''):' onclick="cocherTache(\''+t.id+'\')"';
- return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
+ return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox" data-id="'+(t.id||'')+'"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
   '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
   (t.auto&&!t.fait?CHEV:'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
 function rTaches(){var af=toutesTaches().filter(function(t){return !t.fait}),ta=S.client.taches_actives||[];
  var bas=function(k,txt){return S.admin?'<label class="adm-bascule"><input type="checkbox"'+(ta.indexOf(k)>=0?' checked':'')+' onchange="ADMIN.basculeTache(\''+k+'\',this.checked)"> Afficher « '+txt+' » (quand il y en a à valider)</label>':''};
  return '<div class="titre" style="margin-top:20px"><h2 style="font-size:18px">Vos tâches</h2><span class="doux pt">'+(af.length?af.length+' à faire':'Tout est fait')+'</span></div>'+
   '<div class="taches">'+af.map(ligneTache).join('')+(af.length?'':'<p class="doux pt" style="padding:12px">Rien à faire de votre côté. Bravo.</p>')+'</div>'+
-  adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')+bas('scripts','Valider votre script')+bas('pubs','Valider votre publicité')}
-async function cocherTache(id){var t=S.taches.find(function(x){return x.id===id});if(!t)return;var v=!t.fait;t.fait=v;t.fait_le=v?new Date().toISOString():null;rendre();
+  adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')}
+async function cocherTache(id){var t=S.taches.find(function(x){return x.id===id});if(!t)return;var v=!t.fait;
+ if(v){var bt=document.querySelector('.tbox[data-id="'+id+'"]');if(bt){var ln=bt.closest('.tache');bt.classList.add('pop');bt.innerHTML=svg('check');ln.classList.add('anim');if(navigator.vibrate)navigator.vibrate(30);await new Promise(function(r){setTimeout(r,900)})}}
+ t.fait=v;t.fait_le=v?new Date().toISOString():null;rendre();
  var r=await sb.from('taches').update({fait:v,fait_le:t.fait_le}).eq('id',id);if(r.error){t.fait=!v;rendre();toast('Échec : '+r.error.message)}else if(v)toast('Bien joué')}
 function go(p,x){if(p==='leads'&&x)S.filtre=x;page(p)}
 function carteRdv(l){var d=D(l.rdv_le);return '<button class="rdv" onclick="ouvrirLead(\''+l.id+'\')"><span class="h">'+h(heure(d).replace(' h ',':'))+'</span><span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="doux">'+h(jourTxt(d))+(l.rdv_adresse||l.ville?' · '+h(l.rdv_adresse||l.ville):'')+'</span></span>'+CHEV+'</button>'}
