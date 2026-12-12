@@ -881,15 +881,15 @@ function rAccueil(){
  var c=S.client,nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5}),
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
  /* Résultats depuis le début : un RDV reste compté après le devis */
- var ventes=S.leads.filter(function(l){return l.statut==='devis_accepte'}),ca=ventes.reduce(function(s,l){return s+Number(l.montant||0)},0),
-  nbRdv=S.leads.filter(function(l){return l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut)}).length;
+ var recus=S.leads.filter(function(l){return !l.etiquette}),ventes=recus.filter(function(l){return l.statut==='devis_accepte'}),ca=ventes.reduce(function(s,l){return s+Number(l.montant||0)},0),
+  nbRdv=recus.filter(function(l){return l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut)}).length;
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
   (c.message_accueil?'<div class="bloc" style="white-space:pre-line">'+h(c.message_accueil)+'</div>':'')+adm(c.message_accueil?'Modifier le message':'Ajouter un message','ADMIN.message()')+
   rBonus(true)+rTaches()+
   '<p class="etiq">Résultats de votre campagne</p><div class="bloc grosbloc resultats">'+
   (ca?'<div class="ca"><span>Chiffre d’affaires</span><b>'+euros(ca)+'</b></div>':'')+
-  '<div class="chiffres"><div><b>'+S.leads.length+'</b><span>contacts reçus</span></div><div><b>'+nbRdv+'</b><span>RDV obtenus</span></div><div><b>'+ventes.length+'</b><span>vente'+(ventes.length>1?'s':'')+'</span></div></div>'+
+  '<div class="chiffres"><div><b>'+recus.length+'</b><span>contacts reçus</span></div><div><b>'+nbRdv+'</b><span>RDV obtenus</span></div><div><b>'+ventes.length+'</b><span>vente'+(ventes.length>1?'s':'')+'</span></div></div>'+
   (prochains.length?'<p class="sous-t">Vos prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+'</div>'+
   '<p class="etiq">Votre projet</p><div class="bloc grosbloc"><button class="jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
   (c.prochain_rdv?'<div class="rdv-glow"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:10px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+'</div>'+
