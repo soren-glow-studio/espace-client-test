@@ -577,10 +577,8 @@ body.menu .tiroir a{opacity:1;transform:none}
 .fb-m{position:relative;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
 .fb-m img,.fb-m video{width:100%;display:block;background:#fff}
 .fb-m .car{margin:0;border-radius:0}
-.fb-m .car-pts{margin:6px 0}
+
 .pub .fb-m video{margin:0;border:0;border-radius:0}
-.fb-fl{position:absolute;top:45%;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#050505;box-shadow:0 1px 6px rgba(0,0,0,.3);font-size:22px;line-height:1;cursor:pointer}
-.fb-fl.g{left:8px}.fb-fl.d{right:8px}
 .fb-coeur{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;opacity:0;pointer-events:none}
 .fb-coeur svg{width:100%;height:100%;fill:#ff3040;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
 .fb-coeur.pop{animation:coeur .9s ease}
@@ -595,6 +593,13 @@ body.menu .tiroir a{opacity:1;transform:none}
 .lead.suppr{opacity:.6;cursor:default}.lead.suppr .btn{width:auto;flex-shrink:0}
 
 .retour-lien{text-align:center;font-size:12.5px;color:var(--doux);margin:28px 0 6px;opacity:.85}.retour-lien .lien-btn{font-size:12.5px;text-decoration:underline}
+
+/* Carrousel : commandes hors de la créative, bien visibles ; glisser au doigt ou à la souris */
+.car{cursor:grab;-webkit-overflow-scrolling:touch}.car:active{cursor:grabbing}
+.car img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.car-pts{margin-top:10px;gap:8px}
+.car-pts .car-fl{width:42px;height:42px;border-radius:50%;border:0;background:#04449e;color:#fff;font-size:26px;line-height:1;cursor:pointer;margin:0 12px;flex-shrink:0}
+.car-pts span{margin-left:4px}
 </style>
 </head>
 <body>
@@ -909,11 +914,11 @@ function rLeads(){
    (corb.length?'<details class="ver" style="margin-top:22px"><summary><span class="ver-n">Contacts supprimés</span><span class="doux">'+corb.length+'</span></summary><div class="liste" style="margin-top:12px">'+corb.map(carteSuppr).join('')+'</div></details>':''));
 }
 function carteSuppr(l){return '<div class="lead suppr">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="m">Supprimé '+h(minus(quand(l.supprime_le)))+(l.telephone?' · '+h(l.telephone):'')+'</span></span><button class="btn l petit" onclick="restaurer(\''+l.id+'\')">Restaurer</button></div>'}
-/* Suppression en deux confirmations */
-function supprimerLead(id,etape){var l=S.leads.find(function(x){return x.id===id});if(!l)return;S.dlg=true;var nom=h(l.nom||'ce contact');
- ouvrir('<div class="fh"><h2>'+(etape===2?'Dernière confirmation':'Supprimer '+nom+' ?')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:8px">'+(etape===2?'Confirmez la suppression de '+nom+'.':'Il sortira de vos contacts, de votre agenda et de vos chiffres. Vous le retrouverez tout en bas de vos contacts.')+'</p><div class="deux" style="margin-top:16px"><button class="btn l" onclick="S.dlg=null;ouvrirLead(\''+id+'\')">Annuler</button><button class="btn-danger" id="ok">'+(etape===2?'Oui, supprimer':'Continuer')+'</button></div>');
- $('ok').onclick=async function(){if(etape!==2)return supprimerLead(id,2);$('ok').disabled=true;
-  var r=await sb.from('leads').update({supprime_le:new Date().toISOString()}).eq('id',id).select().single();if(r.error){$('ok').disabled=false;return toast('Échec, réessayez')}
+/* Suppression : le bouton, puis une seule confirmation */
+function supprimerLead(id){var l=S.leads.find(function(x){return x.id===id});if(!l)return;S.dlg=true;var nom=h(l.nom||'ce contact');
+ ouvrir('<div class="fh"><h2>Supprimer '+nom+' ?</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:8px">Il sortira de vos contacts, de votre agenda et de vos chiffres. Vous le retrouverez tout en bas de vos contacts.</p><div class="deux" style="margin-top:16px"><button class="btn l" onclick="S.dlg=null;ouvrirLead(\''+id+'\')">Annuler</button><button class="btn-danger" id="ok">Oui, supprimer</button></div>');
+ $('ok').onclick=async function(){$('ok').disabled=true;
+  var r=await sb.from('leads').update({supprime_le:new Date().toISOString()}).eq('id',id).select().single();if(r.error){$('ok').disabled=false;return toast('Suppression impossible : '+r.error.message)}
   rangerLead(r.data);fermer();rendre();toast('Contact supprimé')}}
 async function restaurer(id){var r=await sb.from('leads').update({supprime_le:null}).eq('id',id).select().single();if(r.error)return toast('Échec, réessayez');rangerLead(r.data);rendre();toast('Contact restauré')}
 function carteLead(l){
@@ -1097,7 +1102,7 @@ function rFiche(){
   (l.devis_path?'<button class="btn l" style="margin-top:8px" onclick="voirFichier(\''+h(l.devis_path)+'\')">Voir le devis</button>':'')+'</div>';
  if(rep.length)html+='<div class="sect"><h3>Ses réponses au formulaire</h3><div class="bloc infos">'+rep.map(function(r){return '<div class="info"><span>'+h(r.q)+'</span><span>'+h(r.r)+'</span></div>'}).join('')+'</div></div>';
  if(l.pub||l.formulaire)html+='<div class="sect"><h3>Vient de la publicité</h3><div class="bloc"><b>'+h(l.pub||l.formulaire)+'</b></div></div>';
- html+='<button class="btn-danger" style="margin-top:22px;width:100%" onclick="supprimerLead(\''+l.id+'\',1)">Supprimer ce contact</button>';
+ html+='<button class="btn-danger" style="margin-top:22px;width:100%" onclick="supprimerLead(\''+l.id+'\')">Supprimer ce contact</button>';
  var meme=$('voile').classList.contains('on')&&$('feuille').dataset.id===l.id,sc=$('feuille').scrollTop,v={};
  if(meme)GARDE.forEach(function(k){if($(k))v[k]=$(k).value});
  ouvrir(html);$('feuille').dataset.id=l.id;
@@ -1183,10 +1188,23 @@ function rMedias(M){M=(M||[]).slice();if(!M.length)return '';var vis=M.filter(fu
  var un=function(m){return m.t==='image'?'<img data-i="'+h(m.p)+'" alt="">':'<video controls playsinline preload="metadata" data-v="'+h(m.p)+'"></video>'};
  var html='';
  if(vis.length===1)html+='<div class="media">'+un(vis[0])+'</div>';
- if(vis.length>1)html+='<div class="car" onscroll="carPos(this)">'+vis.map(function(m){return '<div class="car-it">'+un(m)+'</div>'}).join('')+'</div><div class="car-pts">'+vis.map(function(m,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'<span>1/'+vis.length+'</span></div>';
+ if(vis.length>1)html+=carrousel(vis,un);
  if(fic.length)html+='<div class="pile" style="margin-top:10px">'+fic.map(function(m){return '<button class="btn l petit" onclick="voirFichier(\''+h(m.p)+'\')">'+svg('doc')+h(m.n||'Ouvrir le fichier')+'</button>'}).join('')+'</div>';
  return html}
-function carPos(el){var n=el.children.length,i=Math.round(el.scrollLeft/el.clientWidth);var d=el.nextElementSibling;if(!d)return;d.querySelectorAll('i').forEach(function(x,k){x.classList.toggle('on',k===i)});d.querySelector('span').textContent=(i+1)+'/'+n}
+function carrousel(vis,un){return '<div class="carz">'+piste(vis,un)+commandes(vis.length)+'</div>'}
+function piste(vis,un){return '<div class="car" onscroll="carPos(this)">'+vis.map(function(m){return '<div class="car-it">'+un(m)+'</div>'}).join('')+'</div>'}
+/* Règle : rien n'est posé sur la créative, les flèches et le compteur sont en dessous */
+function commandes(n){var pts='';for(var i=0;i<n;i++)pts+='<i'+(i?'':' class="on"')+'></i>';
+ return '<div class="car-pts"><button class="car-fl" aria-label="Précédent" onclick="glisser(this,-1)">‹</button>'+pts+'<span>1/'+n+'</span><button class="car-fl" aria-label="Suivant" onclick="glisser(this,1)">›</button></div>'}
+function carPos(el){var n=el.children.length,i=Math.round(el.scrollLeft/el.clientWidth);var d=el.closest('.carz').querySelector('.car-pts');if(!d)return;d.querySelectorAll('i').forEach(function(x,k){x.classList.toggle('on',k===i)});d.querySelector('span').textContent=(i+1)+'/'+n}
+function glisser(b,s){var car=b.closest('.carz').querySelector('.car');car.scrollBy({left:s*car.clientWidth,behavior:'smooth'})}
+/* Maintenir et tirer à la souris (au doigt, le défilement natif suffit) */
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;var car=e.target.closest('.car');if(!car)return;
+ var x=e.clientX,s=car.scrollLeft,i0=Math.round(s/car.clientWidth),dx=0;if(e.target.tagName!=='VIDEO')e.preventDefault();car.style.scrollSnapType='none';
+ function bouge(ev){dx=ev.clientX-x;car.scrollLeft=s-dx}
+ function lache(){document.removeEventListener('pointermove',bouge);document.removeEventListener('pointerup',lache);document.removeEventListener('pointercancel',lache);
+  if(Math.abs(dx)>6)car.dataset.glisse=Date.now();car.scrollTo({left:(Math.abs(dx)>40?i0-Math.sign(dx):i0)*car.clientWidth,behavior:'smooth'});setTimeout(function(){car.style.scrollSnapType=''},450)}
+ document.addEventListener('pointermove',bouge);document.addEventListener('pointerup',lache);document.addEventListener('pointercancel',lache)});
 function chargerMedias(){chargerVideos();chargerVignettes()}
 function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filter(function(p){return p.statut==='a_valider'}).length;
  return '<button class="btn '+(a?'':'l ')+'petit" onclick="ouvrirPubs(\''+type+'\')">'+svg(type==='video'?'video':'doc')+(a?a+' '+nom+(a>1?'s':'')+' à valider':'Voir les '+nom+'s')+'</button>'}
@@ -1202,14 +1220,14 @@ function actionEtape(k,s){var c=S.client,o=S.onb;
  return ''}
 function rProjet(){
  var e=S.client.etapes||{},av=avancement(),lab={fait:'Terminé',cours:'En cours',attente:'À venir'},L=S.livrables,F=S.formations;
- L=L.filter(function(l){return !l.bonus||mesBonus().indexOf(l.bonus)<0});
+ var etat={a_valider:'À valider',validee:'Validé',a_modifier:'Modifications demandées'};
  $('p-projet').innerHTML='<div class="titre"><h2>Votre projet</h2><span class="doux pt">'+av.pct+' % terminé</span></div><div class="barre" style="margin-bottom:6px"><i style="width:'+Math.max(av.pct,4)+'%"></i></div>'+
   '<ol class="etapes">'+etapesDe(S.client).map(function(x,i){var s=etatEtape(x[0]),a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
    return '<li data-k="'+x[0]+'" class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
   (mesBonus().length?'<p class="etiq">Vos bonus</p>'+rBonus():'')+
-  (L.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
+  (L.length||S.pubs.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
    var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
-   return '<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')}).join('')+'</div>'+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)'):'')+
+   return '<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')}).join('')+S.pubs.map(function(p){return '<a class="action" href="#" onclick="event.preventDefault();voirPub(\''+p.id+'\')">'+ico(p.type==='script'?'doc':'play','b')+'<span class="tx"><b>'+h(p.titre)+'</b><span>'+(p.type==='script'?'Script':'Publicité')+' · '+etat[p.statut]+'</span></span>'+CHEV+'</a>'}).join('')+'</div>'+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)'):'')+
   (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){var tx=ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV;
    return f.video_path?'<button class="action" onclick="voirFichier(\''+h(f.video_path)+'\')">'+tx+'</button>':'<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+tx+'</a>'}).join('')+'</div>':'');
 }
@@ -1232,27 +1250,29 @@ function rApercu(p){var M=(p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(
  if(!vis.length)return (p.script?'<div class="script">'+h(p.script)+'</div>':'')+rMedias(fic);
  var c=S.client,n=vis.length,oui=!!AIMES[p.id];
  var un=function(m){return m.t==='image'?'<img data-i="'+h(m.p)+'" alt="" draggable="false">':'<video controls playsinline preload="metadata" data-v="'+h(m.p)+'"></video>'};
- return '<div class="fb"><div class="fb-t"><span class="fb-av">'+(c.logo_path?'<img data-i="'+h(c.logo_path)+'" alt="">':h((c.entreprise||'?').charAt(0)))+'</span><span class="fb-n"><b>'+h(c.entreprise)+'</b><small>Sponsorisé · 🌐</small></span><span class="fb-plus">⋯</span></div>'+
+ return '<div class="carz"><div class="fb"><div class="fb-t"><span class="fb-av">'+(c.logo_path?'<img data-i="'+h(c.logo_path)+'" alt="">':h((c.entreprise||'?').charAt(0)))+'</span><span class="fb-n"><b>'+h(c.entreprise)+'</b><small>Sponsorisé · 🌐</small></span><span class="fb-plus">⋯</span></div>'+
   (p.script?'<div class="fb-tx">'+h(p.script)+'</div>':'')+
-  '<div class="fb-m" onclick="tapPub(event,this,\''+p.id+'\')">'+(n>1?'<div class="car" onscroll="carPos(this)">'+vis.map(function(m){return '<div class="car-it">'+un(m)+'</div>'}).join('')+'</div><div class="car-pts">'+vis.map(function(m,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'<span>1/'+n+'</span></div><button class="fb-fl g" aria-label="Précédent" onclick="glisser(event,this,-1)">‹</button><button class="fb-fl d" aria-label="Suivant" onclick="glisser(event,this,1)">›</button>':un(vis[0]))+'<span class="fb-coeur">'+COEUR+'</span></div>'+
+  '<div class="fb-m" onclick="tapPub(event,this,\''+p.id+'\')">'+(n>1?piste(vis,un):un(vis[0]))+'<span class="fb-coeur">'+COEUR+'</span></div>'+
   '<div class="fb-cta"><b>Devis gratuit</b><em>En savoir plus</em></div>'+
-  '<div class="fb-a"><button class="fb-like'+(oui?' on':'')+'" data-like="'+p.id+'" onclick="aimer(\''+p.id+'\')">'+COEUR+'J’aime</button><span>💬 Commenter</span><span>↗ Partager</span></div></div>'+rMedias(fic)}
+  '<div class="fb-a"><button class="fb-like'+(oui?' on':'')+'" data-like="'+p.id+'" onclick="aimer(\''+p.id+'\')">'+COEUR+'J’aime</button><span>💬 Commenter</span><span>↗ Partager</span></div></div>'+(n>1?commandes(n):'')+'</div>'+rMedias(fic)}
 function aimer(id,force){var v=force||!AIMES[id];if(v)AIMES[id]=1;else delete AIMES[id];try{localStorage.setItem('aimes',JSON.stringify(AIMES))}catch(e){}
  document.querySelectorAll('[data-like="'+id+'"]').forEach(function(b){b.classList.toggle('on',v)})}
 var TAP={};
-function tapPub(ev,el,id){if(ev.target.closest('button'))return;var t=Date.now();if(TAP.el===el&&t-TAP.t<400){TAP={};ev.preventDefault();aimer(id,true);var c=el.querySelector('.fb-coeur');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}else TAP={el:el,t:t}}
-function glisser(ev,b,s){ev.stopPropagation();var car=b.parentNode.querySelector('.car');car.scrollBy({left:s*car.clientWidth,behavior:'smooth'})}
+function tapPub(ev,el,id){if(ev.target.closest('button'))return;var t=Date.now(),car=el.querySelector('.car');if(car&&t-car.dataset.glisse<350)return;if(TAP.el===el&&t-TAP.t<400){TAP={};ev.preventDefault();aimer(id,true);var c=el.querySelector('.fb-coeur');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}else TAP={el:el,t:t}}
 
 /* ---------- Publicités à valider (fenêtre) ---------- */
+function voirPub(id){var p=S.pubs.find(function(x){return x.id===id});if(!p)return;ouvrirPubs(p.type==='script'?'script':'video');
+ var el=$('pub-'+id);if(!el)return;var d=el.closest('details');if(d)d.open=true;setTimeout(function(){el.scrollIntoView({block:'start'})},60)}
 function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.pubType=type||S.pubType;rPubsF()}
 function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
  var lab={a_valider:['À valider','s-nouveau'],validee:['Validée','s-vendu'],a_modifier:['Modifications demandées','s-nrp']};
- var carte=function(p){return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
+ var carte=function(p){return '<div class="bloc pub" id="pub-'+p.id+'"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
   (p.type==='script'?rMedias(p.medias):rApercu(p))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
   (p.type==='script'&&p.script?'<div class="script">'+h(p.script)+'</div>':'')+
   (p.commentaire?'<p class="pt" style="margin-top:10px"><span class="doux">Votre demande :</span> '+h(p.commentaire)+'</p>':'')+
   (S.admin?'<div class="adm-liens"><button class="adm-lien" onclick="ADMIN.modifPub(\''+p.id+'\')">Modifier</button><button class="adm-lien" onclick="ADMIN.suppr(\'pubs\',\''+p.id+'\')">Retirer</button></div>':'')+
-  (p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>':'')+'</div>'};
+  '<div class="avis-zone">'+(p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>'
+   :'<button class="btn l" style="margin-top:12px" onclick="avisPub(\''+p.id+'\',null)">'+(p.statut==='validee'?'Annuler ma validation':'Annuler ma demande')+'</button>')+'</div></div>'};
  var vers=[];liste.forEach(function(p){var v=p.version||1;if(vers.indexOf(v)<0)vers.push(v)});vers.sort(function(a,b){return b-a});
  var corps=vers.map(function(v,ix){var l=liste.filter(function(p){return (p.version||1)===v});
   var tete='<span class="ver-n">Version '+v+'</span><span class="doux">'+(ix===0?'En cours':'Historique')+' · '+l.length+' '+(l.length>1?'éléments':'élément')+' · '+new Date(l.reduce(function(m,p){return p.cree_le<m?p.cree_le:m},l[0].cree_le)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>';
@@ -1262,11 +1282,16 @@ function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?sc
  chargerMedias()}
 async function chargerVideos(){document.querySelectorAll('video[data-v]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.v);if(x)v.src=x}})}
 function avisPub(id,ok){
- if(ok)return envoyerAvis(id,true,'');
- ouvrir('<div class="fh"><h2>Que faut-il changer ?</h2><button class="x" onclick="rPubsF()">×</button></div><textarea id="cm" style="margin-top:14px" placeholder="Ex. : changer la phrase d’accroche, montrer plus de chantiers…"></textarea><div class="err" id="er"></div><div class="deux" style="margin-top:6px"><button class="btn l" onclick="rPubsF()">Retour</button><button class="btn" id="ok">Envoyer</button></div>');
- $('ok').onclick=function(){var t=$('cm').value.trim();if(!t)return $('er').textContent='Écrivez votre demande.';envoyerAvis(id,false,t)}}
+ if(ok!==false)return envoyerAvis(id,ok,'');
+ /* La créative reste affichée : la demande s'écrit juste en dessous */
+ var z=$('pub-'+id).querySelector('.avis-zone'),avant=z.innerHTML;
+ z.innerHTML='<label class="ch">Que faut-il changer ?</label><textarea placeholder="Ex. : changer la phrase d’accroche, montrer plus de chantiers…"></textarea><div class="err"></div><div class="deux" style="margin-top:6px"><button class="btn l">Annuler</button><button class="btn">Envoyer</button></div>';
+ var t=z.querySelector('textarea'),b=z.querySelectorAll('button');t.focus({preventScroll:true});z.scrollIntoView({behavior:'smooth',block:'nearest'});
+ b[0].onclick=function(){z.innerHTML=avant};
+ b[1].onclick=function(){var v=t.value.trim();if(!v){z.querySelector('.err').textContent='Écrivez votre demande.';return}b[1].disabled=true;envoyerAvis(id,false,v)}}
 async function envoyerAvis(id,ok,c){var r=await sb.rpc('repondre_pub',{p_id:id,p_ok:ok,p_commentaire:c});if(r.error)return toast('Échec, réessayez');
- var p=S.pubs.find(function(x){return x.id===id});p.statut=ok?'validee':'a_modifier';p.commentaire=c||null;toast(ok?'Validée, merci':'Demande envoyée');rendre();rPubsF()}
+ var p=S.pubs.find(function(x){return x.id===id});p.statut=ok===null?'a_valider':ok?'validee':'a_modifier';p.commentaire=c||null;toast(ok===null?'Annulé':ok?'Validée, merci':'Demande envoyée');
+ var y=$('feuille').scrollTop;rendre();rPubsF();$('feuille').scrollTop=y}
 
 /* ---------- Questionnaire (fenêtre, enregistrement automatique) ---------- */
 function ouvrirOnb(){S.ouvert=null;S.dlg='onb';S.onbVoir=S.onb.termine;rOnbF()}
@@ -1444,7 +1469,7 @@ window.ADMIN=(function(){
   for(var i=0;i<f.length;i++){toast('Envoi '+(i+1)+'/'+f.length+'…');var t=/^image\//.test(f[i].type)?'image':/^video\//.test(f[i].type)?'video':'fichier';m.push({p:await deposer(f[i],cat),t:t,n:f[i].name})}return m}
  async function basculeTache(k,on){var c=S.client,ta=(c.taches_actives||[]).filter(function(x){return x!==k});if(on)ta.push(k);
   var r=await sb.from('clients').update({taches_actives:ta}).eq('id',c.id).select('taches_actives').single();if(r.error)return toast(clair(r.error));c.taches_actives=r.data.taches_actives;rendre();toast(on?'Tâche affichée au client':'Tâche masquée')}
- var MODELES=[['Photos de chantiers','Envoyer 10 photos de chantiers','Avant et après de préférence, sur WhatsApp.'],['Logo','Envoyer votre logo','En bonne qualité (PNG ou PDF).'],['Avis clients','Envoyer vos meilleurs avis clients','Captures d’écran ou lien de votre fiche Google.'],['Accès Facebook','Nous donner l’accès à votre page Facebook','On vous guide pas à pas.'],['Paiement pub','Ajouter un moyen de paiement à votre compte publicitaire','La publicité est réglée directement à Meta.'],['Tourner les vidéos','Filmer les vidéos avec vos scripts','Téléphone à la verticale, face à la lumière.'],['Envoyer les rushes','Envoyer vos vidéos brutes','Toutes les prises : on s’occupe du montage.'],['Zone','Confirmer votre zone d’intervention','Villes ou départements, et ce qu’il faut exclure.'],['Statuts','Mettre à jour le statut de vos contacts','C’est ce qui nous permet d’améliorer vos publicités.'],['Contrat','Signer votre contrat','Vérifiez votre boîte e-mail.'],['Facture','Régler votre facture','Vérifiez votre boîte e-mail.']];
+ var MODELES=[['Installer l’application','Installer l’application sur votre téléphone et/ou ordinateur','Téléphone : « Ajouter à l’écran d’accueil ». Ordinateur : « Installer », dans la barre d’adresse.'],['Photos de chantiers','Envoyer 10 photos de chantiers','Avant et après de préférence, sur WhatsApp.'],['Logo','Envoyer votre logo','En bonne qualité (PNG ou PDF).'],['Avis clients','Envoyer vos meilleurs avis clients','Captures d’écran ou lien de votre fiche Google.'],['Accès Facebook','Nous donner l’accès à votre page Facebook','On vous guide pas à pas.'],['Paiement pub','Ajouter un moyen de paiement à votre compte publicitaire','La publicité est réglée directement à Meta.'],['Tourner les vidéos','Filmer les vidéos avec vos scripts','Téléphone à la verticale, face à la lumière.'],['Envoyer les rushes','Envoyer vos vidéos brutes','Toutes les prises : on s’occupe du montage.'],['Zone','Confirmer votre zone d’intervention','Villes ou départements, et ce qu’il faut exclure.'],['Statuts','Mettre à jour le statut de vos contacts','C’est ce qui nous permet d’améliorer vos publicités.'],['Contrat','Signer votre contrat','Vérifiez votre boîte e-mail.'],['Facture','Régler votre facture','Vérifiez votre boîte e-mail.']];
  function modele(i){$('t_titre').value=MODELES[i][1];$('t_det').value=MODELES[i][2]}
  async function masquerTache(k,on){var c=S.client,t=(c.taches_masquees||[]).filter(function(x){return x!==k});if(on)t.push(k);
   var r=await sb.from('clients').update({taches_masquees:t}).eq('id',c.id).select('taches_masquees').single();if(r.error)return toast(clair(r.error));c.taches_masquees=r.data.taches_masquees;rendre();toast(on?'Tâche masquée au client':'Tâche réaffichée')}
