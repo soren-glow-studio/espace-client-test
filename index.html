@@ -591,6 +591,8 @@ body.menu .tiroir a{opacity:1;transform:none}
 .fb-a button{display:flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;padding:8px;cursor:pointer}
 .fb-a button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .fb-a button.on{color:#ff3040}.fb-a button.on svg{fill:#ff3040;stroke:#ff3040}
+
+.lead.suppr{opacity:.6;cursor:default}.lead.suppr .btn{width:auto;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -729,7 +731,7 @@ async function charger(){
   sb.from('fichiers').select('*').eq('client_id',id).order('cree_le',{ascending:false}),
   sb.from('onboarding').select('*').eq('client_id',id).maybeSingle(),
   sb.from('taches').select('*').eq('client_id',id).order('ordre')]);
- S.leads=r[0].data||[];S.msgs=r[1].data||[];S.pubs=r[2].data||[];S.livrables=r[3].data||[];S.formations=r[4].data||[];S.fichiers=r[5].data||[];
+ trierLeads(r[0].data||[]);S.msgs=r[1].data||[];S.pubs=r[2].data||[];S.livrables=r[3].data||[];S.formations=r[4].data||[];S.fichiers=r[5].data||[];
  S.onb=r[6].data||{client_id:id,reponses:{},etape:0,termine:false};S.taches=r[7].data||[];
  verifPush();
  if(!S.admin)sb.rpc('marquer_vu').then(function(){});
@@ -739,8 +741,8 @@ function abonner(){
  sb.channel('c'+id)
   .on('postgres_changes',{event:'*',schema:'public',table:'leads',filter:'client_id=eq.'+id},function(e){
    var n=e.new;if(e.eventType==='INSERT'){S.leads.unshift(n);toast('Nouveau contact : '+(n.nom||''));if(navigator.vibrate)navigator.vibrate(120)}
-   else if(e.eventType==='UPDATE'){var i=S.leads.findIndex(function(l){return l.id===n.id});if(i>=0)S.leads[i]=n}
-   else if(e.eventType==='DELETE'){S.leads=S.leads.filter(function(l){return l.id!==e.old.id})}
+   else if(e.eventType==='UPDATE')rangerLead(n);
+   else if(e.eventType==='DELETE'){var g=function(l){return l.id!==e.old.id};S.leads=S.leads.filter(g);S.corbeille=(S.corbeille||[]).filter(g)}
    rendre()})
   .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'client_id=eq.'+id},async function(){})
   .on('postgres_changes',{event:'*',schema:'public',table:'pubs',filter:'client_id=eq.'+id},async function(){
@@ -748,6 +750,10 @@ function abonner(){
   .subscribe();
  document.addEventListener('visibilitychange',async function(){if(!document.hidden&&S.client){await charger();rendre()}});
 }
+
+/* Contacts supprimés : gardés à part (restaurables), absents des chiffres, tâches et agenda */
+function trierLeads(t){S.leads=t.filter(function(l){return !l.supprime_le});S.corbeille=t.filter(function(l){return l.supprime_le}).sort(function(a,b){return D(b.supprime_le)-D(a.supprime_le)})}
+function rangerLead(n){var t=S.leads.concat(S.corbeille||[]).filter(function(l){return l.id!==n.id});t.push(n);t.sort(function(a,b){return D(b.recu_le)-D(a.recu_le)});trierLeads(t)}
 
 /* ---------- Coquille ---------- */
 Object.assign(IC,{
@@ -846,32 +852,34 @@ function rAccueil(){
 /* ---------- Vos tâches (to-do du client, sans doublon) ---------- */
 function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_actives||[];
  var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5});
- if(nv.length)t.push({auto:1,titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
- if(res.length)t.push({auto:1,titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
- if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
- if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"versEtape('onboarding')"});
-  if(!prepaFaite('fb'))t.push({auto:1,titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"versEtape('onboarding')"})}
- if(!o.termine&&etatEtape('questionnaire')!=='fait')t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
+ if(nv.length)t.push({auto:1,k:'appeler',titre:nv.length>1?nv.length+' nouveaux contacts à appeler':'1 nouveau contact à appeler',detail:'Plus vous rappelez vite, plus vous signez.',js:"go('leads','a_appeler')"});
+ if(res.length)t.push({auto:1,k:'resultat',titre:res.length>1?res.length+' RDV passés : quel résultat ?':'1 RDV passé : quel résultat ?',detail:'Dites-nous comment ça s’est passé.',js:"go('agenda')"});
+ if(rap.length)t.push({auto:1,k:'rappels',titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
+ if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,k:'tv',titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"versEtape('onboarding')"});
+  if(!prepaFaite('fb'))t.push({auto:1,k:'fb',titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"versEtape('onboarding')"})}
+ if(!o.termine&&etatEtape('questionnaire')!=='fait')t.push({auto:1,k:'questionnaire',titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
  var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
- if(sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
- if(cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
- if(al==='proposer')t.push({auto:1,titre:'Activer les alertes nouveaux contacts',detail:'Prévenu sur ce téléphone dès qu’un contact arrive.',js:'activerAlertes()'});
- if(al==='bloque')t.push({auto:1,titre:'Débloquer les alertes',detail:'Elles sont bloquées sur cet appareil. Tuto en images.',js:"ouvrirTuto()"});
- if(al==='ios')t.push({auto:1,titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
+ if(sc)t.push({auto:1,k:'scripts',titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
+ if(cr)t.push({auto:1,k:'pubs',titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
+ if(al==='proposer')t.push({auto:1,k:'alertes',titre:'Activer les alertes nouveaux contacts',detail:'Prévenu sur ce téléphone dès qu’un contact arrive.',js:'activerAlertes()'});
+ if(al==='bloque')t.push({auto:1,k:'alertes',titre:'Débloquer les alertes',detail:'Elles sont bloquées sur cet appareil. Tuto en images.',js:"ouvrirTuto()"});
+ if(al==='ios')t.push({auto:1,k:'alertes',titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
  return t}
 function versEtape(k){page('projet');setTimeout(function(){var li=document.querySelector('#p-projet li[data-k="'+k+'"]');if(!li)return;li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.add('flash');setTimeout(function(){li.classList.remove('flash')},2200)},80)}
 function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fait,titre:x.titre,detail:x.detail,le:x.fait_le}});var a=tachesAuto(),vus={};
- return a.concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
+ var ca=S.client.taches_masquees||[];return a.filter(function(t){return ca.indexOf(t.k)<0}).concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
 function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
 function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':''):' onclick="cocherTache(\''+t.id+'\')"';
  return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox" data-id="'+(t.id||'')+'"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
   '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
-  (t.auto&&!t.fait?CHEV:'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
+  (t.auto&&!t.fait?CHEV:'')+(S.admin&&t.auto?'<button class="adm-lien" onclick="ADMIN.masquerTache(\''+t.k+'\',true)">Masquer</button>':'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
 function rTaches(){var af=toutesTaches().filter(function(t){return !t.fait}),ta=S.client.taches_actives||[];
  var bas=function(k,txt){return S.admin?'<label class="adm-bascule"><input type="checkbox"'+(ta.indexOf(k)>=0?' checked':'')+' onchange="ADMIN.basculeTache(\''+k+'\',this.checked)"> Afficher « '+txt+' » (quand il y en a à valider)</label>':''};
  return '<div class="titre" style="margin-top:20px"><h2 style="font-size:18px">Vos tâches</h2><span class="doux pt">'+(af.length?af.length+' à faire':'Tout est fait')+'</span></div>'+
   '<div class="taches">'+af.map(ligneTache).join('')+(af.length?'':'<p class="doux pt" style="padding:12px">Rien à faire de votre côté. Bravo.</p>')+'</div>'+
+  (S.admin&&(S.client.taches_masquees||[]).length?'<p class="doux pt" style="margin:8px 0">Masquées au client : '+S.client.taches_masquees.map(function(k){return (NOMS_TACHES[k]||k)+' <button class="lien-btn" onclick="ADMIN.masquerTache(\''+k+'\',false)">Réafficher</button>'}).join(' · ')+'</p>':'')+
   adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')}
+var NOMS_TACHES={appeler:'Contacts à appeler',resultat:'Résultat des RDV',rappels:'Rappels du jour',tv:'TeamViewer',fb:'Accès Facebook',questionnaire:'Formulaire de lancement',scripts:'Valider les scripts',pubs:'Valider les publicités',alertes:'Alertes'};
 async function cocherTache(id){var t=S.taches.find(function(x){return x.id===id});if(!t)return;var v=!t.fait;
  if(v){var bt=document.querySelector('.tbox[data-id="'+id+'"]');if(bt){var ln=bt.closest('.tache');bt.classList.add('pop');bt.innerHTML=svg('check');ln.classList.add('anim');if(navigator.vibrate)navigator.vibrate(30);await new Promise(function(r){setTimeout(r,900)})}}
  t.fait=v;t.fait_le=v?new Date().toISOString():null;rendre();
@@ -881,14 +889,24 @@ function carteRdv(l){var d=D(l.rdv_le);return '<button class="rdv" onclick="ouvr
 
 /* ---------- Contacts (CRM) ---------- */
 function rLeads(){
- var f=FILTRES.find(function(x){return x[0]===S.filtre})||FILTRES[0];
+ var corb=S.corbeille||[],su=S.filtre==='supprimes';
+ var f=su?['supprimes']:FILTRES.find(function(x){return x[0]===S.filtre})||FILTRES[0];
  var liste=S.leads.filter(function(l){return !f[2]||f[2].indexOf(l.statut)>=0});
  if(f[0]==='rdv')liste.sort(function(a,b){return D(a.rdv_le||0)-D(b.rdv_le||0)});
  if(f[0]==='a_rappeler')liste.sort(function(a,b){return D(a.rappel_le||0)-D(b.rappel_le||0)});
  $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div><div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
-  return '<button class="puce'+(x[0]===f[0]?' on':'')+'" onclick="S.filtre=\''+x[0]+'\';rLeads()">'+x[1]+'<i>'+n+'</i></button>'}).join('')+'</div>'+
-  (liste.length?'<div class="liste">'+liste.map(carteLead).join('')+'</div>':'<div class="vide"><b>Aucun contact ici</b>'+(f[0]==='a_appeler'?'Les nouveaux contacts arrivent ici automatiquement.':'')+'</div>');
+  return '<button class="puce'+(x[0]===f[0]?' on':'')+'" onclick="S.filtre=\''+x[0]+'\';rLeads()">'+x[1]+'<i>'+n+'</i></button>'}).join('')+'<button class="puce'+(su?' on':'')+'" onclick="S.filtre=\'supprimes\';rLeads()">Supprimés<i>'+corb.length+'</i></button></div>'+
+  (su?(corb.length?'<div class="liste">'+corb.map(carteSuppr).join('')+'</div>':'<div class="vide"><b>Aucun contact supprimé</b></div>'):(liste.length?'<div class="liste">'+liste.map(carteLead).join('')+'</div>':'<div class="vide"><b>Aucun contact ici</b>'+(f[0]==='a_appeler'?'Les nouveaux contacts arrivent ici automatiquement.':'')+'</div>')+
+   (corb.length?'<details class="ver" style="margin-top:22px"><summary><span class="ver-n">Contacts supprimés</span><span class="doux">'+corb.length+'</span></summary><div class="liste" style="margin-top:12px">'+corb.map(carteSuppr).join('')+'</div></details>':''));
 }
+function carteSuppr(l){return '<div class="lead suppr">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="m">Supprimé '+h(minus(quand(l.supprime_le)))+(l.telephone?' · '+h(l.telephone):'')+'</span></span><button class="btn l petit" onclick="restaurer(\''+l.id+'\')">Restaurer</button></div>'}
+/* Suppression en deux confirmations */
+function supprimerLead(id,etape){var l=S.leads.find(function(x){return x.id===id});if(!l)return;S.dlg=true;var nom=h(l.nom||'ce contact');
+ ouvrir('<div class="fh"><h2>'+(etape===2?'Dernière confirmation':'Supprimer '+nom+' ?')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:8px">'+(etape===2?'Confirmez la suppression de '+nom+'.':'Il sortira de vos contacts, de votre agenda et de vos chiffres. Vous le retrouverez tout en bas de vos contacts.')+'</p><div class="deux" style="margin-top:16px"><button class="btn l" onclick="S.dlg=null;ouvrirLead(\''+id+'\')">Annuler</button><button class="btn-danger" id="ok">'+(etape===2?'Oui, supprimer':'Continuer')+'</button></div>');
+ $('ok').onclick=async function(){if(etape!==2)return supprimerLead(id,2);$('ok').disabled=true;
+  var r=await sb.from('leads').update({supprime_le:new Date().toISOString()}).eq('id',id).select().single();if(r.error){$('ok').disabled=false;return toast('Échec, réessayez')}
+  rangerLead(r.data);fermer();rendre();toast('Contact supprimé')}}
+async function restaurer(id){var r=await sb.from('leads').update({supprime_le:null}).eq('id',id).select().single();if(r.error)return toast('Échec, réessayez');rangerLead(r.data);rendre();toast('Contact restauré')}
 function carteLead(l){
  var sous=l.statut==='rdv'&&l.rdv_le?'RDV '+minus(quandF(l.rdv_le)):l.statut==='a_rappeler'&&l.rappel_le?'Rappeler '+minus(quandF(l.rappel_le)):quand(l.recu_le)+(l.ville?' · '+l.ville:'');
  return '<div class="lead'+(l.statut==='a_appeler'?' neuf':'')+'" role="button" onclick="ouvrirLead(\''+l.id+'\')">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="m">'+h(sous)+'</span><span class="st s-'+l.statut+'">'+h(stLab(l))+'</span></span>'+
@@ -1070,6 +1088,7 @@ function rFiche(){
   (l.devis_path?'<button class="btn l" style="margin-top:8px" onclick="voirFichier(\''+h(l.devis_path)+'\')">Voir le devis</button>':'')+'</div>';
  if(rep.length)html+='<div class="sect"><h3>Ses réponses au formulaire</h3><div class="bloc infos">'+rep.map(function(r){return '<div class="info"><span>'+h(r.q)+'</span><span>'+h(r.r)+'</span></div>'}).join('')+'</div></div>';
  if(l.pub||l.formulaire)html+='<div class="sect"><h3>Vient de la publicité</h3><div class="bloc"><b>'+h(l.pub||l.formulaire)+'</b></div></div>';
+ html+='<button class="btn-danger" style="margin-top:22px;width:100%" onclick="supprimerLead(\''+l.id+'\',1)">Supprimer ce contact</button>';
  var meme=$('voile').classList.contains('on')&&$('feuille').dataset.id===l.id,sc=$('feuille').scrollTop,v={};
  if(meme)GARDE.forEach(function(k){if($(k))v[k]=$(k).value});
  ouvrir(html);$('feuille').dataset.id=l.id;
@@ -1315,7 +1334,7 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne'),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
    s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
@@ -1414,9 +1433,14 @@ window.ADMIN=(function(){
   for(var i=0;i<f.length;i++){toast('Envoi '+(i+1)+'/'+f.length+'…');var t=/^image\//.test(f[i].type)?'image':/^video\//.test(f[i].type)?'video':'fichier';m.push({p:await deposer(f[i],cat),t:t,n:f[i].name})}return m}
  async function basculeTache(k,on){var c=S.client,ta=(c.taches_actives||[]).filter(function(x){return x!==k});if(on)ta.push(k);
   var r=await sb.from('clients').update({taches_actives:ta}).eq('id',c.id).select('taches_actives').single();if(r.error)return toast(clair(r.error));c.taches_actives=r.data.taches_actives;rendre();toast(on?'Tâche affichée au client':'Tâche masquée')}
+ var MODELES=[['Photos de chantiers','Envoyer 10 photos de chantiers','Avant et après de préférence, sur WhatsApp.'],['Logo','Envoyer votre logo','En bonne qualité (PNG ou PDF).'],['Avis clients','Envoyer vos meilleurs avis clients','Captures d’écran ou lien de votre fiche Google.'],['Accès Facebook','Nous donner l’accès à votre page Facebook','On vous guide pas à pas.'],['Paiement pub','Ajouter un moyen de paiement à votre compte publicitaire','La publicité est réglée directement à Meta.'],['Tourner les vidéos','Filmer les vidéos avec vos scripts','Téléphone à la verticale, face à la lumière.'],['Envoyer les rushes','Envoyer vos vidéos brutes','Toutes les prises : on s’occupe du montage.'],['Zone','Confirmer votre zone d’intervention','Villes ou départements, et ce qu’il faut exclure.'],['Statuts','Mettre à jour le statut de vos contacts','C’est ce qui nous permet d’améliorer vos publicités.'],['Contrat','Signer votre contrat','Vérifiez votre boîte e-mail.'],['Facture','Régler votre facture','Vérifiez votre boîte e-mail.']];
+ function modele(i){$('t_titre').value=MODELES[i][1];$('t_det').value=MODELES[i][2]}
+ async function masquerTache(k,on){var c=S.client,t=(c.taches_masquees||[]).filter(function(x){return x!==k});if(on)t.push(k);
+  var r=await sb.from('clients').update({taches_masquees:t}).eq('id',c.id).select('taches_masquees').single();if(r.error)return toast(clair(r.error));c.taches_masquees=r.data.taches_masquees;rendre();toast(on?'Tâche masquée au client':'Tâche réaffichée')}
+ function prevenir(cid,quoi){sb.functions.invoke('notifs',{body:{action:'depot',client_id:cid,quoi:quoi}}).then(function(r){var n=r&&r.data&&r.data.push;toast(n?'Client notifié':'Déposé (le client n’a pas encore activé les alertes)')})}
  function ajoutTache(id){S.dlg=true;
   ouvrirF('<div class="fh"><h2>Ajouter une tâche</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Une action concrète pour le client. Il la coche quand c’est fait.</p>'+
-   champ('t_titre','La tâche (ex. : Envoyer 10 photos de chantiers)')+champ('t_det','Précision (facultatif)')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
+   '<label class="ch">Modèles</label><div class="puces" style="flex-wrap:wrap">'+MODELES.map(function(m,i){return '<button type="button" class="puce" onclick="ADMIN.modele('+i+')">'+m[0]+'</button>'}).join('')+'</div>'+champ('t_titre','La tâche (ex. : Envoyer 10 photos de chantiers)')+champ('t_det','Précision (facultatif)')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');
   $('ok').onclick=async function(){var t=$('t_titre').value.trim();if(!t)return $('er').textContent='Écrivez la tâche.';$('ok').disabled=true;
    var r=await sb.from('taches').insert({client_id:id,titre:t,detail:$('t_det').value.trim()||null});if(r.error){$('ok').disabled=false;return $('er').textContent=clair(r.error)}toast('Tâche ajoutée');apres(id)}}
  function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';var vs=(S.pubs||[]).filter(function(p){return (p.type==='script')===!cre}).map(function(p){return p.version||1}),vmax=vs.length?Math.max.apply(null,vs):0;
@@ -1429,7 +1453,7 @@ window.ADMIN=(function(){
    var c={client_id:id,titre:t,statut:'a_valider',version:+$('p_ver').value,type:cre?'creation':'script',script:$('p_script').value.trim()||null,video_url:$('p_url').value.trim()||null};
    if(!c.script&&!$('x_fi').files.length&&!c.video_url)return $('er').textContent=cre?'Ajoutez un fichier ou un lien.':'Collez le script ou ajoutez un fichier.';
    $('ok').disabled=true;try{c.medias=await envoyerFichiers(id,'pub');
-    var r=await sb.from('pubs').insert(c);if(r.error)throw new Error(clair(r.error));toast('Envoyée au client');apres(id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
+    var r=await sb.from('pubs').insert(c);if(r.error)throw new Error(clair(r.error));toast('Envoyée au client');prevenir(id,cre?'pub':'script');apres(id)}catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
  function message(){var c=S.client;S.dlg=true;
   ouvrirF('<div class="fh"><h2>Message personnalisé</h2><button class="x" onclick="fermer()">×</button></div>'+champ('m_msg','Votre message',c.message_accueil,'area','Facultatif. S’affiche sur son Accueil, sous « Bonjour ». Vide = rien.')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Enregistrer</button>');
   $('ok').onclick=async function(){$('ok').disabled=true;var r=await sb.from('clients').update({message_accueil:$('m_msg').value.trim()||null}).eq('id',c.id).select('message_accueil').single();
@@ -1442,7 +1466,7 @@ window.ADMIN=(function(){
    '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');suiviFichiers();
   $('ok').onclick=async function(){var t=$('l_titre').value.trim(),url=$('l_url').value.trim()||null;if(!t)return $('er').textContent='Indiquez un titre.';
    if(!url&&!$('x_fi').files.length)return $('er').textContent='Collez un lien ou choisissez des fichiers.';$('ok').disabled=true;
-   try{var m=await envoyerFichiers(id,'livrable');var r=await sb.from('livrables').insert({client_id:id,titre:t,bonus:$('l_bonus').value||null,detail:$('l_det').value.trim()||null,url:url,medias:m,ordre:Date.now()%1e9});if(r.error)throw new Error(clair(r.error));toast('Livrable ajouté');apres(id)}
+   try{var m=await envoyerFichiers(id,'livrable');var r=await sb.from('livrables').insert({client_id:id,titre:t,bonus:$('l_bonus').value||null,detail:$('l_det').value.trim()||null,url:url,medias:m,ordre:Date.now()%1e9});if(r.error)throw new Error(clair(r.error));toast('Livrable ajouté');prevenir(id,'livrable');apres(id)}
    catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
 
  function ouvrirF(html){window.ouvrir(html);var c=A.clients.find(function(x){return x.id===A.ouvert});
@@ -1500,7 +1524,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ return {modele:modele,masquerTache:masquerTache,logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
