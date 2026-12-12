@@ -1300,14 +1300,24 @@ window.ADMIN=(function(){
   champ('a_ent','Entreprise')+champ('a_con','Nom du contact (ex. : M. Dupont)')+champ('a_mail','E-mail du client','','email')+champ('a_tel','Téléphone','','tel')+
   champ('a_sheet','Lien du Google Sheet des leads','','text','Le Sheet doit être partagé avec team.glow.studio@gmail.com.')+champ('a_zone','Zone d’intervention (dite au closing)','','area','Laissez vide s’il ne l’a pas dite : il devra la remplir dans son formulaire de lancement.')+champ('a_excl','Secteurs à exclure (facultatif)','','area')+choixBonus('a_b_')+
   '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Créer l’espace</button>');
+  /* Brouillon automatique : tout ce qui est tapé est gardé sur l’appareil, même si la fenêtre se ferme ou la page se recharge */
+  var CLEF='glow_brouillon_client',IDS=['a_ent','a_con','a_mail','a_tel','a_sheet','a_zone','a_excl'].concat(BONUS.map(function(b){return 'a_b_'+b[0]}));
+  function garder(){var d={};IDS.forEach(function(i){var x=$(i);if(x)d[i]=x.type==='checkbox'?x.checked:x.value});
+   try{if(IDS.some(function(i){return d[i]===true||(typeof d[i]==='string'&&d[i].trim())}))localStorage.setItem(CLEF,JSON.stringify(d));else localStorage.removeItem(CLEF)}catch(_){}}
+  try{var br=JSON.parse(localStorage.getItem(CLEF)||'null');
+   if(br){IDS.forEach(function(i){var x=$(i);if(x&&br[i]!=null){if(x.type==='checkbox')x.checked=!!br[i];else x.value=br[i]}});
+    var n=document.createElement('p');n.className='doux pt';n.style.cssText='margin:6px 0 0;color:var(--vert)';
+    n.innerHTML='Brouillon retrouvé. <a href="#" id="a_vide" style="text-decoration:underline">Tout effacer</a>';$('a_ent').parentNode.insertBefore(n,$('a_ent').previousElementSibling);
+    $('a_vide').onclick=function(ev){ev.preventDefault();try{localStorage.removeItem(CLEF)}catch(_){}IDS.forEach(function(i){var x=$(i);if(x){if(x.type==='checkbox')x.checked=false;else x.value=''}});n.remove()}}}catch(_){}
+  IDS.forEach(function(i){var x=$(i);if(x){x.addEventListener('input',garder);x.addEventListener('change',garder)}});
   $('ok').onclick=async function(){var e=$('a_ent').value.trim();if(!e)return $('er').textContent='Indiquez l’entreprise.';
    var sh=$('a_sheet').value.trim(),sid=sh?sheetId(sh):null;if(sh&&!sid)return $('er').textContent='Lien du Google Sheet non reconnu.';
    $('ok').disabled=true;
    var r=await sb.from('clients').insert({entreprise:e,contact:$('a_con').value.trim()||null,email:$('a_mail').value.trim()||null,telephone:$('a_tel').value.trim()||null,
-    sheet_id:sid,slug:slugif(e)+'-'+alea(6),etapes:{},bonus:lireBonus('a_b_')}).select().single();
+    sheet_id:sid,slug:slugif(e)+'-'+alea(12),etapes:{},bonus:lireBonus('a_b_')}).select().single();
    if(r.error){$('ok').disabled=false;return $('er').textContent=r.error.message}
    await zoneOnb(r.data.id,$('a_zone').value.trim(),$('a_excl').value.trim());
-   A.clients.unshift(r.data);fermer();toast('Espace créé');fiche(r.data.id)}}
+   try{localStorage.removeItem(CLEF)}catch(_){}A.clients.unshift(r.data);fermer();toast('Espace créé');fiche(r.data.id)}}
 
  var EST=[['','À venir','gris'],['cours','En cours','bleu'],['fait','Fait','vert']];
  function carte(titre,corps,action){return '<div class="acarte"><div class="acarte-t"><h3>'+titre+'</h3>'+(action||'')+'</div>'+corps+'</div>'}
