@@ -947,7 +947,7 @@ function rLeads(){
  var liste=S.leads.filter(function(l){return !f[2]||f[2].indexOf(l.statut)>=0});
  if(f[0]==='rdv')liste.sort(function(a,b){return D(a.rdv_le||0)-D(b.rdv_le||0)});
  if(f[0]==='a_rappeler')liste.sort(function(a,b){return D(a.rappel_le||0)-D(b.rappel_le||0)});
- $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div><div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
+ $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div>'+(S.admin&&S.client.slug==='af-pose'?ADMIN.boutonHisto():'')+'<div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
   return '<button class="puce'+(x[0]===f[0]?' on':'')+'" onclick="S.filtre=\''+x[0]+'\';rLeads()">'+x[1]+'<i>'+n+'</i></button>'}).join('')+'<button class="puce'+(su?' on':'')+'" onclick="S.filtre=\'supprimes\';rLeads()">Supprimés<i>'+corb.length+'</i></button></div>'+
   (su?(corb.length?'<div class="liste">'+corb.map(carteSuppr).join('')+'</div>':'<div class="vide"><b>Aucun contact supprimé</b></div>'):(liste.length?'<div class="liste">'+liste.map(carteLead).join('')+'</div>':'<div class="vide"><b>Aucun contact ici</b>'+(f[0]==='a_appeler'?'Les nouveaux contacts arrivent ici automatiquement.':'')+'</div>')+
    (corb.length?'<details class="ver" style="margin-top:22px"><summary><span class="ver-n">Contacts supprimés</span><span class="doux">'+corb.length+'</span></summary><div class="liste" style="margin-top:12px">'+corb.map(carteSuppr).join('')+'</div></details>':''));
@@ -1628,7 +1628,10 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){var st=A.stats[id]=A.stats[id]||{};st.compte=true;st.envoye=new Date().toISOString();st.ouvert=null;fiche(id)}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {modele:modele,masquerTache:masquerTache,logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ /* AF Pose : ouvre Claude avec la demande déjà écrite (il reste à appuyer sur Entrée). Marche à suivre : fonctions/oplead/HISTORIQUE.md */
+ function boutonHisto(){var q='Actualise l’historique Oplead d’AF Pose : suis C:\\Users\\soren\\cerveau\\delivrabilite\\espace-client\\v2\\fonctions\\oplead\\HISTORIQUE.md (lecture seule sur Oplead).';
+  return '<a class="btn petit adm-btn" style="margin-bottom:12px;text-decoration:none" href="claude://code/new?q='+encodeURIComponent(q)+'">Actualiser l’historique Oplead</a>'}
+ return {boutonHisto:boutonHisto,modele:modele,masquerTache:masquerTache,logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
