@@ -1210,7 +1210,7 @@ function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filte
  return '<button class="btn '+(a?'':'l ')+'petit" onclick="ouvrirPubs(\''+type+'\')">'+svg(type==='video'?'video':'doc')+(a?a+' '+nom+(a>1?'s':'')+' à valider':'Voir les '+nom+'s')+'</button>'}
 function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="'+js+'">'+svg('plus')+txt+'</button>':''}
 function actionEtape(k,s){var c=S.client,o=S.onb;
- if(k==='questionnaire'){if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
+ if(k==='questionnaire'){if(s==='fait'&&!o.termine)return '';if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
   return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le formulaire')+'</button>'}
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
