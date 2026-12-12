@@ -1263,6 +1263,7 @@ window.ADMIN=(function(){
    [/check constraint/i,'Une valeur ne respecte pas les règles du champ. Vérifiez les champs remplis.']];
   for(var i=0;i<T.length;i++)if(T[i][0].test(m+' '+c))return T[i][1]+' (Détail technique : '+m+')';
   return 'Échec : '+m+'. Notez ce message et envoyez-le moi, je le corrige.'}
+ function slugLibre(e){var b=slugif(e),u=b,n=2,pris=A.clients.map(function(c){return c.slug});while(pris.indexOf(u)>=0||['admin','login','api'].indexOf(u)>=0)u=b+'-'+(n++);return u}
  function alea(n){var c='abcdefghijkmnpqrstuvwxyz23456789',s='';var r=crypto.getRandomValues(new Uint8Array(n));for(var i=0;i<n;i++)s+=c[r[i]%c.length];return s}
  function sheetId(x){var m=String(x||'').match(/\/d\/([\w-]{20,})/);return m?m[1]:(/^[\w-]{20,}$/.test(String(x||'').trim())?String(x).trim():null)}
  function lienClient(c){return location.origin+CFG.base+c.slug+'/'}
@@ -1332,7 +1333,7 @@ window.ADMIN=(function(){
    var sh=$('a_sheet').value.trim(),sid=sh?sheetId(sh):null;if(sh&&!sid)return $('er').textContent='Lien du Google Sheet non reconnu.';
    $('ok').disabled=true;
    var r=await sb.from('clients').insert({entreprise:e,contact:$('a_con').value.trim()||null,email:$('a_mail').value.trim()||null,telephone:$('a_tel').value.trim()||null,
-    sheet_id:sid,slug:slugif(e)+'-'+alea(12),etapes:{},bonus:lireBonus('a_b_')}).select().single();
+    sheet_id:sid,slug:slugLibre(e),etapes:{},bonus:lireBonus('a_b_')}).select().single();
    if(r.error){$('ok').disabled=false;return $('er').textContent=clair(r.error)}
    await zoneOnb(r.data.id,$('a_zone').value.trim(),$('a_excl').value.trim());
    pret=false;if(minuteur)clearTimeout(minuteur);await sb.from('brouillons_admin').delete().eq('cle',CLEF);A.clients.unshift(r.data);fermer();toast('Espace créé');fiche(r.data.id)}}
