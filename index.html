@@ -565,6 +565,32 @@ body.menu .tiroir a{opacity:1;transform:none}
 .ver summary::-webkit-details-marker{display:none}
 .ver-n{font-weight:700;font-size:15px}
 .ver:not([open]) summary::after{content:"Voir";color:var(--clair);font-size:12px}
+
+/* Aperçu comme sur Meta */
+.fb{max-width:440px;margin:14px auto 0;background:#fff;color:#050505;border:1px solid #dadde1;border-radius:12px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;text-align:left}
+.fb-t{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.fb-av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #dadde1;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.fb-av img{width:100%;height:100%;object-fit:contain}
+.fb-n{flex:1;line-height:1.25}.fb-n b{display:block;font-size:14.5px}.fb-n small{font-size:12px;color:#65676b}
+.fb-plus{color:#65676b;font-size:20px}
+.fb-tx{padding:0 12px 10px;font-size:14.5px;white-space:pre-line}
+.fb-m{position:relative;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+.fb-m img,.fb-m video{width:100%;display:block;background:#fff}
+.fb-m .car{margin:0;border-radius:0}
+.fb-m .car-pts{margin:6px 0}
+.pub .fb-m video{margin:0;border:0;border-radius:0}
+.fb-fl{position:absolute;top:45%;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#050505;box-shadow:0 1px 6px rgba(0,0,0,.3);font-size:22px;line-height:1;cursor:pointer}
+.fb-fl.g{left:8px}.fb-fl.d{right:8px}
+.fb-coeur{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;opacity:0;pointer-events:none}
+.fb-coeur svg{width:100%;height:100%;fill:#ff3040;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.fb-coeur.pop{animation:coeur .9s ease}
+@keyframes coeur{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}45%{transform:scale(.95)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.fb-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f0f2f5;padding:10px 12px;font-size:15px}
+.fb-cta em{font-style:normal;font-weight:600;font-size:14px;background:#e4e6eb;border-radius:6px;padding:8px 12px;white-space:nowrap}
+.fb-a{display:flex;justify-content:space-around;align-items:center;padding:4px 6px;color:#65676b;font-size:13.5px;font-weight:600}
+.fb-a button{display:flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;padding:8px;cursor:pointer}
+.fb-a button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.fb-a button.on{color:#ff3040}.fb-a button.on svg{fill:#ff3040;stroke:#ff3040}
 </style>
 </head>
 <body>
@@ -1171,13 +1197,31 @@ function ouvrirLivrable(id){var l=S.livrables.find(function(x){return x.id===id}
  ouvrir('<div class="fh"><h2>'+h(l.titre)+'</h2><button class="x" onclick="fermer()">×</button></div>'+(l.detail?'<p class="doux pt">'+h(l.detail)+'</p>':'')+
   '<div style="margin-top:14px">'+rMedias(l.medias)+'</div>'+(l.url?'<a class="btn" style="margin-top:14px" target="_blank" rel="noopener" href="'+u(l.url)+'">'+svg('lien')+'Ouvrir le lien</a>':''));chargerMedias()}
 
+/* ---------- Aperçu « comme sur Meta » (double-clic = J'aime) ---------- */
+var AIMES={};try{AIMES=JSON.parse(localStorage.getItem('aimes')||'{}')}catch(e){}
+var COEUR='<svg viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-10-11C1.2 6.6 3.6 4 6.8 4c2 0 3.8 1.1 5.2 3 1.4-1.9 3.2-3 5.2-3 3.2 0 5.600 2.600 4.800 6-1.5 5.700-10 11-10 11z"/></svg>';
+function rApercu(p){var M=(p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(p.medias||[]),vis=M.filter(function(m){return m.t!=='fichier'}),fic=M.filter(function(m){return m.t==='fichier'});
+ if(!vis.length)return (p.script?'<div class="script">'+h(p.script)+'</div>':'')+rMedias(fic);
+ var c=S.client,n=vis.length,oui=!!AIMES[p.id];
+ var un=function(m){return m.t==='image'?'<img data-i="'+h(m.p)+'" alt="" draggable="false">':'<video controls playsinline preload="metadata" data-v="'+h(m.p)+'"></video>'};
+ return '<div class="fb"><div class="fb-t"><span class="fb-av">'+(c.logo_path?'<img data-i="'+h(c.logo_path)+'" alt="">':h((c.entreprise||'?').charAt(0)))+'</span><span class="fb-n"><b>'+h(c.entreprise)+'</b><small>Sponsorisé · 🌐</small></span><span class="fb-plus">⋯</span></div>'+
+  (p.script?'<div class="fb-tx">'+h(p.script)+'</div>':'')+
+  '<div class="fb-m" onclick="tapPub(event,this,\''+p.id+'\')">'+(n>1?'<div class="car" onscroll="carPos(this)">'+vis.map(function(m){return '<div class="car-it">'+un(m)+'</div>'}).join('')+'</div><div class="car-pts">'+vis.map(function(m,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'<span>1/'+n+'</span></div><button class="fb-fl g" aria-label="Précédent" onclick="glisser(event,this,-1)">‹</button><button class="fb-fl d" aria-label="Suivant" onclick="glisser(event,this,1)">›</button>':un(vis[0]))+'<span class="fb-coeur">'+COEUR+'</span></div>'+
+  '<div class="fb-cta"><b>Devis gratuit</b><em>En savoir plus</em></div>'+
+  '<div class="fb-a"><button class="fb-like'+(oui?' on':'')+'" data-like="'+p.id+'" onclick="aimer(\''+p.id+'\')">'+COEUR+'J’aime</button><span>💬 Commenter</span><span>↗ Partager</span></div></div>'+rMedias(fic)}
+function aimer(id,force){var v=force||!AIMES[id];if(v)AIMES[id]=1;else delete AIMES[id];try{localStorage.setItem('aimes',JSON.stringify(AIMES))}catch(e){}
+ document.querySelectorAll('[data-like="'+id+'"]').forEach(function(b){b.classList.toggle('on',v)})}
+var TAP={};
+function tapPub(ev,el,id){if(ev.target.closest('button'))return;var t=Date.now();if(TAP.el===el&&t-TAP.t<400){TAP={};ev.preventDefault();aimer(id,true);var c=el.querySelector('.fb-coeur');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}else TAP={el:el,t:t}}
+function glisser(ev,b,s){ev.stopPropagation();var car=b.parentNode.querySelector('.car');car.scrollBy({left:s*car.clientWidth,behavior:'smooth'})}
+
 /* ---------- Publicités à valider (fenêtre) ---------- */
 function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.pubType=type||S.pubType;rPubsF()}
 function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
  var lab={a_valider:['À valider','s-nouveau'],validee:['Validée','s-vendu'],a_modifier:['Modifications demandées','s-nrp']};
  var carte=function(p){return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
-  rMedias((p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(p.medias||[]))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
-  (p.script?'<div class="script">'+h(p.script)+'</div>':'')+
+  (p.type==='script'?rMedias(p.medias):rApercu(p))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
+  (p.type==='script'&&p.script?'<div class="script">'+h(p.script)+'</div>':'')+
   (p.commentaire?'<p class="pt" style="margin-top:10px"><span class="doux">Votre demande :</span> '+h(p.commentaire)+'</p>':'')+
   (S.admin?'<div class="adm-liens"><button class="adm-lien" onclick="ADMIN.modifPub(\''+p.id+'\')">Modifier</button><button class="adm-lien" onclick="ADMIN.suppr(\'pubs\',\''+p.id+'\')">Retirer</button></div>':'')+
   (p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>':'')+'</div>'};
@@ -1355,6 +1399,7 @@ window.ADMIN=(function(){
    '<button class="abtn" onclick="ADMIN.copier(\''+id+'\')">'+svg('lien')+'<span><b>Copier le lien de son espace</b><small>À coller dans un WhatsApp ou un e-mail.</small></span></button>')+
   carte('Infos client',champ('f_sheet','Lien du Google Sheet des leads',c.sheet_id?'https://docs.google.com/spreadsheets/d/'+c.sheet_id:'','text','Partagé avec team.glow.studio@gmail.com. Le robot y lit les leads toutes les 5 minutes.')+
    champ('f_zone','Zone d’intervention (dite au closing)',(onb&&onb.reponses||{}).zone,'area','Laissez vide s’il ne l’a pas dite : il devra la remplir dans son formulaire de lancement.')+champ('f_excl','Secteurs à exclure (facultatif)',(onb&&onb.reponses||{}).zone_exclure,'area')+champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_msg','Message personnalisé (facultatif)',c.message_accueil,'area','Facultatif. S’affiche sur son Accueil, sous « Bonjour ». Vide = rien.')+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
+   '<label class="ch">Logo (affiché sur l’aperçu de ses pubs)'+(c.logo_path?' : déjà ajouté, choisir pour le remplacer':'')+'</label><input id="f_logo" type="file" accept="image/*" onchange="ADMIN.logo(\''+id+'\',this)">'+
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
   carte('Avancement du projet','<div class="etapes-adm">'+etapesDe(c).map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
@@ -1389,6 +1434,8 @@ window.ADMIN=(function(){
   ouvrirF('<div class="fh"><h2>Message personnalisé</h2><button class="x" onclick="fermer()">×</button></div>'+champ('m_msg','Votre message',c.message_accueil,'area','Facultatif. S’affiche sur son Accueil, sous « Bonjour ». Vide = rien.')+'<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Enregistrer</button>');
   $('ok').onclick=async function(){$('ok').disabled=true;var r=await sb.from('clients').update({message_accueil:$('m_msg').value.trim()||null}).eq('id',c.id).select('message_accueil').single();
    if(r.error){$('ok').disabled=false;return $('er').textContent=clair(r.error)}c.message_accueil=r.data.message_accueil;fermer();rendre();toast('Message enregistré')}}
+ async function logo(id,inp){var f=inp.files[0],c=A.clients.find(function(x){return x.id===id});if(!f)return;if(!dansEspace())S.client={id:id};
+  try{toast('Envoi du logo…');var p=await deposer(f,'pub');var r=await sb.from('clients').update({logo_path:p}).eq('id',id);if(r.error)throw new Error(clair(r.error));c.logo_path=p;toast('Logo enregistré')}catch(e){toast(e.message)}}
  function ajoutLivrable(id){S.dlg=true;
   ouvrirF('<div class="fh"><h2>Ajouter un livrable</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Il apparaît dans Projet, « Vos livrables ».</p>'+
    '<label class="ch">C’est un bonus offert ?</label><select id="l_bonus"><option value="">Non, livrable normal</option>'+BONUS.map(function(b){return '<option value="'+b[0]+'">Oui : '+b[1]+'</option>'}).join('')+'</select>'+champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_det','Petite description (facultatif)')+champ('l_url','Lien (https://…)')+FICH+
@@ -1453,7 +1500,7 @@ window.ADMIN=(function(){
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
   var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
- return {message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
+ return {logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
 </script>
 </body>
