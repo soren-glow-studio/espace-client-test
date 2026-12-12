@@ -372,14 +372,18 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .adm-bascule input{width:18px;height:18px;box-shadow:none;accent-color:#f59e0b}
 .grosbloc{padding:14px}
 .grosbloc .chiffres{margin:0}
-/* Résultats de campagne : le chiffre d'affaires en vert, une couleur par compteur */
-.ca{border-radius:16px;padding:18px 16px;margin-bottom:10px;background:linear-gradient(135deg,rgba(52,211,153,.24),rgba(34,211,238,.08));border:1px solid rgba(52,211,153,.4)}
-.ca span{display:block;font-size:12px;font-weight:600;color:var(--vert);text-transform:uppercase;letter-spacing:.08em}
-.ca b{display:block;font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
-.ca small{font-size:12px;color:var(--doux)}
-.resultats .chiffres div{border-top:3px solid var(--c)}
-.resultats .chiffres b{background:none;color:var(--c)}
-.c-contacts{--c:var(--clair)}.c-rdv{--c:var(--violet)}.c-ventes{--c:var(--vert)}
+/* Résultats de campagne : une seule carte, blanc sur nuit, filets fins, comme le titre de la bannière */
+.grosbloc.resultats{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% -30%,rgba(61,107,255,.22),transparent 62%),var(--carte);border-color:var(--bord2)}
+.ca{text-align:center;padding:30px 16px 26px}
+.ca span,.resultats .chiffres span{display:block;font-size:10.5px;font-weight:500;color:var(--doux);text-transform:uppercase;letter-spacing:.18em}
+.ca b{display:block;margin-top:10px;font-family:'Montserrat',sans-serif;font-size:clamp(38px,11vw,54px);font-weight:200;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.resultats .chiffres{gap:0}
+.ca+.chiffres{border-top:1px solid var(--bord)}
+.resultats .chiffres div{background:none;border:0;border-radius:0;box-shadow:none;text-align:center;padding:18px 6px 20px}
+.resultats .chiffres div+div{border-left:1px solid var(--bord)}
+.resultats .chiffres b{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:300;background:none;color:#fff;margin-bottom:6px}
+.resultats .chiffres span{letter-spacing:.12em}
+.resultats .sous-t,.resultats>.liste{margin-left:14px;margin-right:14px}.resultats>.liste{margin-bottom:14px}
 .grosbloc .sous-t{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
 .grosbloc .jauge{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
 .rdv-glow{margin-top:14px;padding-top:14px;border-top:1px solid var(--bord2)}.rdv-glow b{display:block;margin-top:4px}
@@ -854,15 +858,14 @@ function rAccueil(){
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
  /* Résultats depuis le début : un RDV reste compté après le devis */
  var ventes=S.leads.filter(function(l){return l.statut==='devis_accepte'}),ca=ventes.reduce(function(s,l){return s+Number(l.montant||0)},0),
-  nbRdv=S.leads.filter(function(l){return l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut)}).length,
-  debut=S.leads.reduce(function(m,l){var x=D(l.recu_le);return x&&(!m||x<m)?x:m},null);
+  nbRdv=S.leads.filter(function(l){return l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut)}).length;
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
   (c.message_accueil?'<div class="bloc" style="white-space:pre-line">'+h(c.message_accueil)+'</div>':'')+adm(c.message_accueil?'Modifier le message':'Ajouter un message','ADMIN.message()')+
   rBonus(true)+rTaches()+
   '<p class="etiq">Résultats de votre campagne</p><div class="bloc grosbloc resultats">'+
-  (ca?'<div class="ca"><span>Chiffre d’affaires signé</span><b>'+euros(ca)+'</b>'+(debut?'<small>Depuis le '+new Date(debut).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</small>':'')+'</div>':'')+
-  '<div class="chiffres"><div class="c-contacts"><b>'+S.leads.length+'</b><span>contacts reçus</span></div><div class="c-rdv"><b>'+nbRdv+'</b><span>RDV obtenus</span></div><div class="c-ventes"><b>'+ventes.length+'</b><span>vente'+(ventes.length>1?'s':'')+'</span></div></div>'+
+  (ca?'<div class="ca"><span>Chiffre d’affaires</span><b>'+euros(ca)+'</b></div>':'')+
+  '<div class="chiffres"><div><b>'+S.leads.length+'</b><span>contacts reçus</span></div><div><b>'+nbRdv+'</b><span>RDV obtenus</span></div><div><b>'+ventes.length+'</b><span>vente'+(ventes.length>1?'s':'')+'</span></div></div>'+
   (prochains.length?'<p class="sous-t">Vos prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+'</div>'+
   '<p class="etiq">Votre projet</p><div class="bloc grosbloc"><button class="jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
   (c.prochain_rdv?'<div class="rdv-glow"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:10px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+'</div>'+
