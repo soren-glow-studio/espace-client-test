@@ -89,13 +89,11 @@ main.w{padding-bottom:70px}.page{display:none}.page.on{display:block;animation:i
 .jauge b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin:6px 0 14px}
 .jauge .pc{float:right;font-size:13px;color:var(--doux);font-variant-numeric:tabular-nums}
 .barre{position:relative;height:8px;background:rgba(255,255,255,.07);border-radius:99px}
-/* Bleu du chargement, vivant : deux couches de reflets qui coulent à des vitesses différentes, une goutte de lumière au bout */
+/* Bleu du chargement : seule la lueur du bout respire */
 .barre i{display:block;position:relative;height:100%;border-radius:99px;background:linear-gradient(90deg,#1233a8,#2f63ff 40%,#4d7dff 72%,#cfdcff);box-shadow:0 0 18px 1px rgba(90,140,255,.65)}
-.barre i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 22px 6px at 50% 0,rgba(214,228,255,.75),transparent 70%) 0 0/54px 100%,radial-gradient(ellipse 28px 7px at 50% 100%,rgba(120,170,255,.8),transparent 70%) 0 0/82px 100%;animation:liquide 2.8s linear infinite}
 .barre i::after{content:"";position:absolute;right:-3px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(120,160,255,.95);animation:goutte 1.8s ease-in-out infinite}
-@keyframes liquide{to{background-position:216px 0,-164px 0}}
 @keyframes goutte{50%{box-shadow:0 0 18px 7px rgba(120,160,255,.75)}}
-@media (prefers-reduced-motion:reduce){.barre i::before,.barre i::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.barre i::after{animation:none}}
 /* Puces filtres */
 .puces{display:flex;gap:6px;overflow-x:auto;padding:2px 18px 12px;margin:0 -18px;scrollbar-width:none}
 .puces::-webkit-scrollbar{display:none}
@@ -379,16 +377,25 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .grosbloc{padding:14px}
 .grosbloc .chiffres{margin:0}
 /* Résultats de campagne : une seule carte, blanc sur nuit, filets fins, comme le titre de la bannière */
-.grosbloc.resultats{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% -30%,rgba(47,99,255,.32),transparent 62%),var(--carte);border-color:var(--bord2)}
+.grosbloc.resultats{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% -30%,rgba(52,255,160,.13),transparent 62%),var(--carte);border-color:var(--bord2)}
 .ca{text-align:center;padding:30px 16px 26px}
 .ca span,.resultats .chiffres span{display:block;font-size:10.5px;font-weight:500;color:var(--doux);text-transform:uppercase;letter-spacing:.18em}
-.ca b{display:block;margin-top:10px;font-family:'Montserrat',sans-serif;font-size:clamp(38px,11vw,54px);font-weight:200;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.ca b{display:block;margin-top:10px;font-family:'Montserrat',sans-serif;font-size:clamp(38px,11vw,54px);font-weight:300;line-height:1.1;color:#8dffc6;text-shadow:0 0 4px rgba(90,255,175,.55),0 0 18px rgba(52,255,160,.45),0 0 44px rgba(52,255,160,.25);transition:text-shadow .5s;font-variant-numeric:tabular-nums}
 .resultats .chiffres{gap:0}
 .ca+.chiffres{border-top:1px solid var(--bord)}
 .resultats .chiffres div{background:none;border:0;border-radius:0;box-shadow:none;text-align:center;padding:18px 6px 20px}
 .resultats .chiffres div+div{border-left:1px solid var(--bord)}
 .resultats .chiffres b{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:300;background:none;color:#fff;margin-bottom:6px}
 .resultats .chiffres span{letter-spacing:.12em}
+/* Survol : la carte se soulève, un halo et un liseré de lumière suivent le curseur */
+.grosbloc.resultats{--x:50%;--y:0%;isolation:isolate;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.resultats::before,.resultats::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s}
+.resultats::before{z-index:-1;background:radial-gradient(340px circle at var(--x) var(--y),rgba(82,255,170,.11),transparent 70%)}
+.resultats::after{padding:1px;background:radial-gradient(260px circle at var(--x) var(--y),rgba(170,255,214,.95),rgba(52,255,160,.25) 40%,transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.resultats:hover{transform:translateY(-4px);box-shadow:var(--lueur),0 30px 60px -28px rgba(52,255,160,.35),0 18px 40px -20px rgba(0,0,0,.9)}
+.resultats:hover::before,.resultats:hover::after{opacity:1}
+.resultats:hover .ca b{text-shadow:0 0 6px rgba(90,255,175,.75),0 0 26px rgba(52,255,160,.65),0 0 64px rgba(52,255,160,.4)}
+@media (prefers-reduced-motion:reduce){.grosbloc.resultats{transition:none}.resultats:hover{transform:none}}
 .resultats .sous-t,.resultats>.liste{margin-left:14px;margin-right:14px}.resultats>.liste{margin-bottom:14px}
 .grosbloc .sous-t{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
 .grosbloc .jauge{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
@@ -859,6 +866,7 @@ async function activerAlertes(){try{
  await enregistrerPush(sub);S.pushOk=true;toast('Alertes activées sur ce téléphone');rendre()}catch(e){toast('Échec : '+e.message)}}
 
 /* ---------- Accueil ---------- */
+document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.resultats');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
 function rAccueil(){
  var c=S.client,nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5}),
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
