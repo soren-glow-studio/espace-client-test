@@ -568,7 +568,7 @@ body.menu .tiroir a{opacity:1;transform:none}
 
 /* Aperçu comme sur Meta */
 .fb{max-width:440px;margin:14px auto 0;background:#fff;color:#050505;border:1px solid #dadde1;border-radius:12px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;text-align:left}
-.fb-t{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.fb-t{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #dadde1}
 .fb-av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #dadde1;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 .fb-av img{width:100%;height:100%;object-fit:contain}
 .fb-n{flex:1;line-height:1.25}.fb-n b{display:block;font-size:14.5px}.fb-n small{font-size:12px;color:#65676b}
@@ -593,6 +593,8 @@ body.menu .tiroir a{opacity:1;transform:none}
 .fb-a button.on{color:#ff3040}.fb-a button.on svg{fill:#ff3040;stroke:#ff3040}
 
 .lead.suppr{opacity:.6;cursor:default}.lead.suppr .btn{width:auto;flex-shrink:0}
+
+.retour-lien{text-align:center;font-size:12.5px;color:var(--doux);margin:28px 0 6px;opacity:.85}.retour-lien .lien-btn{font-size:12.5px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -847,8 +849,15 @@ function rAccueil(){
   (prochains.length?'<p class="sous-t">Vos prochains rendez-vous</p><div class="liste">'+prochains.map(carteRdv).join('')+'</div>':'')+'</div>'+
   '<p class="etiq">Votre projet</p><div class="bloc grosbloc"><button class="jauge" style="width:100%;text-align:left" onclick="go(\'projet\')"><span class="k">Étape en cours</span><span class="pc">'+av.pct+' %</span><b>'+h(av.cours)+'</b><div class="barre"><i style="width:'+Math.max(av.pct,4)+'%"></i></div></button>'+
   (c.prochain_rdv?'<div class="rdv-glow"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:10px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+'</div>'+
+  '<p class="retour-lien">Un mot sur notre prestation ? <button class="lien-btn" onclick="ouvrirRetour()">Donner votre avis</button></p>'+
   '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>';
 }
+/* ---------- Avis du client sur la prestation ---------- */
+function ouvrirRetour(){S.ouvert=null;S.dlg=true;var note=null;
+ ouvrir('<div class="fh"><h2>Votre avis sur notre prestation</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Ce qui va, ce qui pourrait être mieux. Seul Glow Studio le lit.</p><label class="ch">Votre note (facultatif)</label><div class="puces" id="notes">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="puce" data-n="'+n+'">'+n+' / 5</button>'}).join('')+'</div><label class="ch">Votre message</label><textarea id="rt"></textarea><div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Envoyer</button>');
+ $('notes').onclick=function(e){var b=e.target.closest('button');if(!b)return;note=note===+b.dataset.n?null:+b.dataset.n;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',+x.dataset.n===note)})};
+ $('ok').onclick=async function(){var t=$('rt').value.trim();if(!t)return $('er').textContent='Écrivez votre message.';$('ok').disabled=true;
+  var r=await sb.from('retours').insert({client_id:S.client.id,note:note,texte:t});if(r.error){$('ok').disabled=false;return $('er').textContent='Envoi impossible, réessayez.'}fermer();toast('Merci pour votre retour')}}
 /* ---------- Vos tâches (to-do du client, sans doublon) ---------- */
 function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_actives||[];
  var nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5});
@@ -1406,7 +1415,8 @@ window.ADMIN=(function(){
  function carte(titre,corps,action){return '<div class="acarte"><div class="acarte-t"><h3>'+titre+'</h3>'+(action||'')+'</div>'+corps+'</div>'}
  async function fiche(id){var c=A.clients.find(function(x){return x.id===id});if(!c)return;A.ouvert=id;S.dlg=true;
   var r=await Promise.all([sb.from('livrables').select('*').eq('client_id',id).order('ordre'),sb.from('pubs').select('*').eq('client_id',id).order('cree_le',{ascending:false}),
-   sb.from('onboarding').select('*').eq('client_id',id).maybeSingle(),sb.from('fichiers').select('*').eq('client_id',id).order('cree_le',{ascending:false})]);
+   sb.from('onboarding').select('*').eq('client_id',id).maybeSingle(),sb.from('fichiers').select('*').eq('client_id',id).order('cree_le',{ascending:false}),
+   sb.from('retours').select('*').eq('client_id',id).order('le',{ascending:false})]);
   var liv=r[0].data||[],pubs=r[1].data||[],onb=r[2].data,fic=r[3].data||[],e=c.etapes||{},s=A.stats[id]||{};
   var lab={a_valider:['À valider','s-a_rappeler'],validee:['Validée','s-devis_accepte'],a_modifier:['Modifs demandées','s-devis_refuse']};
   var acces=s.compte?(s.vu?'Connecté '+quand(s.vu):'Accès envoyés, jamais connecté'):'Accès pas encore envoyés';
@@ -1420,6 +1430,7 @@ window.ADMIN=(function(){
    champ('f_zone','Zone d’intervention (dite au closing)',(onb&&onb.reponses||{}).zone,'area','Laissez vide s’il ne l’a pas dite : il devra la remplir dans son formulaire de lancement.')+champ('f_excl','Secteurs à exclure (facultatif)',(onb&&onb.reponses||{}).zone_exclure,'area')+champ('f_mail','E-mail du client (alertes et accès)',c.email,'email')+champ('f_con','Nom du contact',c.contact)+champ('f_msg','Message personnalisé (facultatif)',c.message_accueil,'area','Facultatif. S’affiche sur son Accueil, sous « Bonjour ». Vide = rien.')+champ('f_tel','Téléphone',c.telephone,'tel')+choixBonus('f_b_',c.bonus)+
    '<label class="ch">Logo (affiché sur l’aperçu de ses pubs)'+(c.logo_path?' : déjà ajouté, choisir pour le remplacer':'')+'</label><input id="f_logo" type="file" accept="image/*" onchange="ADMIN.logo(\''+id+'\',this)">'+
    '<div class="err" id="er"></div><button class="btn" style="margin-top:10px" onclick="ADMIN.sauver(\''+id+'\')">Enregistrer</button>')+
+  ((r[4].data||[]).length?carte('Ses retours sur la prestation',r[4].data.map(function(x){return '<p class="pt" style="margin-top:8px;white-space:pre-line"><span class="doux">'+new Date(x.le).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+(x.note?' · '+x.note+' / 5':'')+'</span><br>'+h(x.texte)+'</p>'}).join('')):'')+
   carte('Avancement du projet','<div class="etapes-adm">'+etapesDe(c).map(function(x){var v=e[x[0]]||'';
    return '<div class="eta"><span>'+h(x[1])+'</span><div class="seg3">'+EST.map(function(o){return '<button class="'+o[2]+(v===o[0]?' on':'')+'" onclick="ADMIN.etape(\''+id+'\',\''+x[0]+'\',\''+o[0]+'\',this)">'+o[1]+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
    '<p class="doux pt" style="margin-top:10px">Ses tâches (to-do) s’ajoutent dans sa Vue client, bouton orange « Ajouter une tâche ».</p>'+champ('f_rdv','Prochain RDV avec vous (affiché sur son Accueil et dans Contact, vide = rien)',c.prochain_rdv?locVal(D(c.prochain_rdv)):'','datetime-local')+
