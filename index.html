@@ -621,6 +621,9 @@ body.menu .tiroir a{opacity:1;transform:none}
 .car-pts{margin-top:10px;gap:8px}
 .car-pts .car-fl{width:42px;height:42px;border-radius:50%;border:0;background:#04449e;color:#fff;font-size:26px;line-height:1;cursor:pointer;margin:0 12px;flex-shrink:0}
 .car-pts span{margin-left:4px}
+/* Étiquette du robot Oplead : même nom de famille, autres coordonnées. Volontairement très visible. */
+.alerte-fam{display:block;width:fit-content;max-width:100%;margin:5px 0 3px;padding:4px 10px;border-radius:8px;background:var(--orange);color:#1a1200;font-size:12px;font-weight:700;line-height:1.35;white-space:normal}
+.alerte-fam.grand{width:100%;margin:12px 0 0;padding:11px 14px;font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -947,7 +950,7 @@ function supprimerLead(id){var l=S.leads.find(function(x){return x.id===id});if(
 async function restaurer(id){var r=await sb.from('leads').update({supprime_le:null}).eq('id',id).select().single();if(r.error)return toast('Échec, réessayez');rangerLead(r.data);rendre();toast('Contact restauré')}
 function carteLead(l){
  var sous=l.statut==='rdv'&&l.rdv_le?'RDV '+minus(quandF(l.rdv_le)):l.statut==='a_rappeler'&&l.rappel_le?'Rappeler '+minus(quandF(l.rappel_le)):quand(l.recu_le)+(l.ville?' · '+l.ville:'');
- return '<div class="lead'+(l.statut==='a_appeler'?' neuf':'')+'" role="button" onclick="ouvrirLead(\''+l.id+'\')">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b><span class="m">'+h(sous)+'</span><span class="st s-'+l.statut+'">'+h(stLab(l))+'</span></span>'+
+ return '<div class="lead'+(l.statut==='a_appeler'?' neuf':'')+'" role="button" onclick="ouvrirLead(\''+l.id+'\')">'+avatar(l.nom)+'<span class="c"><b>'+h(l.nom||'Sans nom')+'</b>'+(l.etiquette?'<span class="alerte-fam">'+h(l.etiquette)+'</span>':'')+'<span class="m">'+h(sous)+'</span><span class="st s-'+l.statut+'">'+h(stLab(l))+'</span></span>'+
   (l.telephone?'<a class="tel" href="tel:'+h(telNum(l.telephone))+'" onclick="event.stopPropagation();trace(\''+l.id+'\',\'appel\')" aria-label="Appeler">'+svg('tel')+'</a>':CHEV)+'</div>';
 }
 /* ---------- Export des contacts (Excel) ---------- */
@@ -1098,6 +1101,7 @@ function rFiche(){
  var t=telNum(l.telephone),passe=l.statut==='rdv'&&l.rdv_le&&D(l.rdv_le)<Date.now()-30*6e4;
  var rep=(Array.isArray(l.reponses)?l.reponses:[]).filter(function(r){return r&&r.r});
  var html='<div class="fh">'+avatar(l.nom)+'<div style="min-width:0"><h2>'+h(l.nom||'Sans nom')+'</h2><span class="st s-'+l.statut+'">'+h(stLab(l))+'</span> <span class="doux pt">· reçu '+h(quand(l.recu_le))+'</span></div><button class="x" onclick="fermer()">×</button></div>'+
+ (l.etiquette?'<div class="alerte-fam grand">'+h(l.etiquette)+'</div>':'')+
  '<div class="rangee">'+
   '<a class="rond ap'+(t?'':' off')+'" href="tel:'+h(t)+'" onclick="trace(\''+l.id+'\',\'appel\')"><span>'+svg('tel')+'</span>Appeler</a>'+
   '<a class="rond'+(t?'':' off')+'" href="sms:'+h(t)+'" onclick="trace(\''+l.id+'\',\'sms\')"><span>'+svg('sms')+'</span>SMS</a>'+
