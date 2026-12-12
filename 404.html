@@ -824,7 +824,7 @@ function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_activ
  if(rap.length)t.push({auto:1,titre:'Rappels prévus aujourd’hui',detail:rap.map(function(l){return prenom(l.nom)}).join(', '),js:"go('agenda')"});
  if(etatEtape('onboarding')!=='fait'){if(!prepaFaite('tv'))t.push({auto:1,titre:'Installer TeamViewer avant l’appel d’onboarding',detail:'3 minutes, sur votre ordinateur. Tuto en images.',js:"versEtape('onboarding')"});
   if(!prepaFaite('fb'))t.push({auto:1,titre:'Préparer vos accès Facebook avant l’appel',detail:'Identifiant, mot de passe, téléphone à la main. Tuto en images.',js:"versEtape('onboarding')"})}
- if(!o.termine)t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
+ if(!o.termine&&etatEtape('questionnaire')!=='fait')t.push({auto:1,titre:'Remplir votre formulaire de lancement',detail:'Étape '+Math.min(o.etape+1,ONB.length)+' sur '+ONB.length+' · 5 minutes',js:"versEtape('questionnaire')"});
  var sc=scripts().filter(function(p){return p.statut==='a_valider'}).length,cr=videos().filter(function(p){return p.statut==='a_valider'}).length;
  if(sc)t.push({auto:1,titre:sc>1?'Valider vos '+sc+' scripts':'Valider votre script',detail:'Lisez le texte, validez ou demandez une modification.',js:"versEtape('scripts')"});
  if(cr)t.push({auto:1,titre:cr>1?'Valider vos '+cr+' publicités':'Valider votre publicité',detail:'Vidéo, carrousel ou visuel : validez en un clic.',js:"versEtape('tournage')"});
