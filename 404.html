@@ -40,7 +40,18 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.02em}
 h2{font-size:22px;font-weight:650;margin:30px 0 14px}
 h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .doux{color:var(--doux)}.pt{font-size:13px}
-.groupe{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:600;margin:18px 0 8px}.groupe span{font-size:12px;font-weight:400;color:var(--doux2)}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.carte-g{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s}
+a.carte-g[href]:hover{transform:translateY(-2px);border-color:rgba(91,140,255,.4)}
+.couv{position:relative;display:block;aspect-ratio:4/3;background:rgba(0,0,0,.35)}
+.couv img,.couv video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.couv-vide,.couv-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--doux2)}
+.couv-vide svg{width:34px;height:34px}
+.couv-play{inset:auto 10px 10px auto;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
+.couv-play svg{width:15px;height:15px}
+.carte-b{display:flex;gap:10px;align-items:center;padding:12px}
+.carte-b .tx{display:flex;flex-direction:column;min-width:0}
+.carte-b .tx>span{font-size:12px;color:var(--doux2)}
 .etiq{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--doux2);margin:28px 0 10px}
 .titre{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 14px}.titre h2{margin:0}
 /* Haut + barre d'onglets */
@@ -1257,20 +1268,30 @@ function rProjet(){
   rLivrables()+
   (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){var tx=ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV;
    return f.video_path?'<button class="action" onclick="voirFichier(\''+h(f.video_path)+'\')">'+tx+'</button>':'<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+tx+'</a>'}).join('')+'</div>':'');
+ chargerVignettes();chargerCouvertures();
 }
 
-/* Vos livrables : les pubs sont rangées par groupe, le reste (site, documents) reste seul */
-function rLivrables(){var L=S.livrables,etat={a_valider:'À valider',validee:'Validé',a_modifier:'Modifications demandées'},seuls=[],G={};
+/* Vos livrables : une galerie de cartes. Une carte par groupe de publicités ; le reste (site, documents) a sa carte. */
+function mediasDe(p){return (p.video_path?[{p:p.video_path,t:'video'}]:[]).concat(p.medias||[])}
+function couverture(M,ic){var m=M.find(function(x){return x.t==='image'})||M.find(function(x){return x.t==='video'});
+ return '<span class="couv">'+(!m?'<span class="couv-vide">'+svg(ic)+'</span>':m.t==='image'?'<img data-i="'+h(m.p)+'" alt="">':'<video muted playsinline preload="metadata" data-vig="'+h(m.p)+'"></video><span class="couv-play">'+svg('play')+'</span>')+'</span>'}
+function carteG(attr,M,ic,titre,texte,tag){tag=tag||'a';return '<'+tag+' class="carte-g" '+attr+'>'+couverture(M,ic)+'<span class="carte-b">'+ico(ic,'b')+'<span class="tx"><b>'+h(titre)+'</b><span>'+h(texte)+'</span></span></span></'+tag+'>'}
+function rLivrables(){var L=S.livrables,cartes=[],G={};
  if(!(L.length||S.pubs.length||S.admin))return '';
- function ranger(n,x){if(n)(G[n]=G[n]||[]).push(x);else seuls.push(x)}
- L.forEach(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
-  var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
-  ranger(l.lot,'<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':''))});
- S.pubs.forEach(function(p){var sc=p.type==='script';ranger(sc?0:p.version||1,'<a class="action" href="#" onclick="event.preventDefault();voirPub(\''+p.id+'\')">'+ico(sc?'doc':'play','b')+'<span class="tx"><b>'+h(p.titre)+'</b><span>'+(sc?'Script':'Publicité')+' · '+etat[p.statut]+'</span></span>'+CHEV+'</a>')});
- var liste=function(t){return '<div class="liste">'+t.join('')+'</div>'};
- return '<p class="etiq">Vos livrables</p>'+(seuls.length?liste(seuls):'')+
-  Object.keys(G).sort(function(a,b){return b-a}).map(function(n){return '<p class="groupe">Publicités · Groupe '+n+'<span>'+G[n].length+' pub'+(G[n].length>1?'s':'')+'</span></p>'+liste(G[n])}).join('')+
-  adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)')}
+ function clic(f){return 'href="#" onclick="event.preventDefault();'+f+'"'}
+ function groupe(n){return G[n]=G[n]||{pubs:[],medias:[],avoir:0}}
+ S.pubs.forEach(function(p){if(p.type==='script')return;var g=groupe(p.version||1);g.pubs.push(p);g.medias=g.medias.concat(mediasDe(p));if(p.statut==='a_valider')g.avoir++});
+ L.forEach(function(l){if(!l.lot)return;var g=groupe(l.lot);g.pubs.push(l);g.medias=g.medias.concat(l.medias||[])});
+ Object.keys(G).sort(function(a,b){return b-a}).forEach(function(n){var g=G[n],nb=g.pubs.length;
+  cartes.push(carteG(clic('ouvrirGroupe('+n+')'),g.medias,'video','Publicités · Groupe '+n,nb+' publicité'+(nb>1?'s':'')+(g.avoir?' · '+g.avoir+' à valider':'')))});
+ var etat={a_valider:'À valider',validee:'Validé',a_modifier:'Modifications demandées'};
+ S.pubs.forEach(function(p){if(p.type==='script')cartes.push(carteG(clic('voirPub(\''+p.id+'\')'),[],'doc',p.titre,'Script · '+etat[p.statut]))});
+ L.forEach(function(l){if(l.lot)return;var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
+  var a=nm?clic('ouvrirLivrable(\''+l.id+'\')'):l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?clic('voirFichier(\''+h(l.fichier_path)+'\')'):'';
+  cartes.push('<div>'+carteG(a,(l.image_path?[{p:l.image_path,t:'image'}]:[]).concat(l.medias||[]),nm?'play':l.url?'lien':'doc',l.titre,ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')+'</div>')});
+ return '<p class="etiq">Vos livrables</p>'+(cartes.length?'<div class="galerie">'+cartes.join('')+'</div>':'')+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)')}
+function chargerCouvertures(){document.querySelectorAll('video[data-vig]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.vig);if(x)v.src=x+'#t=3'}})}
+function ouvrirGroupe(n){S.ouvert=null;S.dlg='pubs';S.groupe=n;rPubsF()}
 
 /* ---------- Bonus offerts ---------- */
 var BONUS={charte:['Charte graphique',650,'Logo, couleurs et typographies de votre marque.'],site:['Site internet',1400,'Votre site professionnel, prêt à recevoir vos clients.']};
@@ -1303,10 +1324,11 @@ function tapPub(ev,el,id){if(ev.target.closest('button'))return;var t=Date.now()
 /* ---------- Publicités à valider (fenêtre) ---------- */
 function voirPub(id){var p=S.pubs.find(function(x){return x.id===id});if(!p)return;ouvrirPubs(p.type==='script'?'script':'video');
  var el=$('pub-'+id);if(!el)return;var d=el.closest('details');if(d)d.open=true;setTimeout(function(){el.scrollIntoView({block:'start'})},60)}
-function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.pubType=type||S.pubType;rPubsF()}
-function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
+function ouvrirPubs(type){S.ouvert=null;S.dlg='pubs';S.groupe=null;S.pubType=type||S.pubType;rPubsF()}
+function rPubsF(){var n=S.groupe,liste=n?S.pubs.filter(function(p){return p.type!=='script'&&(p.version||1)===n}).concat(S.livrables.filter(function(l){return l.lot===n}).map(function(l){return {id:l.id,titre:l.titre,medias:l.medias,livrable:true}})):S.pubType==='video'?videos():S.pubType==='script'?scripts():S.pubs;
  var lab={a_valider:['À valider','s-nouveau'],validee:['Validée','s-vendu'],a_modifier:['Modifications demandées','s-nrp']};
- var carte=function(p){return '<div class="bloc pub" id="pub-'+p.id+'"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
+ var carte=function(p){if(p.livrable)return '<div class="bloc pub"><h3>'+h(p.titre)+'</h3>'+rApercu(p)+(S.admin?'<div class="adm-liens"><button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+p.id+'\')">Retirer</button></div>':'')+'</div>';
+  return '<div class="bloc pub" id="pub-'+p.id+'"><h3>'+h(p.titre)+'</h3><span class="st '+lab[p.statut][1]+'">'+lab[p.statut][0]+'</span>'+
   (p.type==='script'?rMedias(p.medias):rApercu(p))+(p.video_url?'<a class="btn l" style="margin-top:12px" target="_blank" rel="noopener" href="'+u(p.video_url)+'">'+svg('play')+'Ouvrir le lien</a>':'')+
   (p.type==='script'&&p.script?'<div class="script">'+h(p.script)+'</div>':'')+
   (p.commentaire?'<p class="pt" style="margin-top:10px"><span class="doux">Votre demande :</span> '+h(p.commentaire)+'</p>':'')+
@@ -1314,11 +1336,11 @@ function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?sc
   '<div class="avis-zone">'+(p.statut==='a_valider'?'<div class="deux" style="margin-top:12px"><button class="btn l" onclick="avisPub(\''+p.id+'\',false)">À modifier</button><button class="btn v" onclick="avisPub(\''+p.id+'\',true)">'+svg('check')+'Je valide</button></div>'
    :'<button class="btn l" style="margin-top:12px" onclick="avisPub(\''+p.id+'\',null)">'+(p.statut==='validee'?'Annuler ma validation':'Annuler ma demande')+'</button>')+'</div></div>'};
  var vers=[];liste.forEach(function(p){var v=p.version||1;if(vers.indexOf(v)<0)vers.push(v)});vers.sort(function(a,b){return b-a});
- var corps=vers.map(function(v,ix){var l=liste.filter(function(p){return (p.version||1)===v});
+ var corps=n?'<div class="pile" style="margin-top:14px">'+liste.map(carte).join('')+'</div>':vers.map(function(v,ix){var l=liste.filter(function(p){return (p.version||1)===v});
   var tete='<span class="ver-n">Groupe '+v+'</span><span class="doux">'+(ix===0?'En cours':'Historique')+' · '+l.length+' '+(l.length>1?'éléments':'élément')+' · '+new Date(l.reduce(function(m,p){return p.cree_le<m?p.cree_le:m},l[0].cree_le)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>';
   return vers.length===1?'<div class="pile" style="margin-top:14px">'+l.map(carte).join('')+'</div>':
    '<details class="ver"'+(ix===0?' open':'')+'><summary>'+tete+'</summary><div class="pile" style="margin-top:12px">'+l.map(carte).join('')+'</div></details>'}).join('');
- ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos publicités':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+corps);
+ ouvrir('<div class="fh"><h2>'+(n?'Publicités · Groupe '+n:S.pubType==='video'?'Vos publicités':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div>'+(liste.some(function(p){return !p.livrable})?'<p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>':'')+corps);
  chargerMedias()}
 async function chargerVideos(){document.querySelectorAll('video[data-v]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.v);if(x)v.src=x}})}
 function avisPub(id,ok){
