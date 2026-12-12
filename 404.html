@@ -40,6 +40,7 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.02em}
 h2{font-size:22px;font-weight:650;margin:30px 0 14px}
 h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .doux{color:var(--doux)}.pt{font-size:13px}
+.groupe{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:600;margin:18px 0 8px}.groupe span{font-size:12px;font-weight:400;color:var(--doux2)}
 .etiq{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--doux2);margin:28px 0 10px}
 .titre{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 14px}.titre h2{margin:0}
 /* Haut + barre d'onglets */
@@ -1242,7 +1243,7 @@ function actionEtape(k,s){var c=S.client,o=S.onb;
   return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le formulaire')+'</button>'}
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
- if(k==='tournage')return boutonPubs(videos(),'video','création')+adm('Ajouter une création (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
+ if(k==='tournage')return boutonPubs(videos(),'video','publicité')+adm('Ajouter une publicité (vidéo, image, carrousel)',"ADMIN.ajoutPub(S.client.id,'creation')");
  if(k==='onboarding'&&s!=='fait'){var rv=s==='cours'&&c.prochain_rdv?'<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':''):'';return rPrepa()+rv}
  if((k==='onboarding'||k==='appel_lancement')&&s==='cours'&&c.prochain_rdv)return '<p class="pt" style="margin-top:10px"><span class="doux">Rendez-vous :</span> '+h(quandF(c.prochain_rdv))+'</p>'+(c.prochain_rdv_lien?'<a class="btn petit" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">'+svg('video')+'Rejoindre la visio</a>':'');
  return ''}
@@ -1253,12 +1254,23 @@ function rProjet(){
   '<ol class="etapes">'+etapesDe(S.client).map(function(x,i){var s=etatEtape(x[0]),a=actionEtape(x[0],s);if(a&&s==='attente'&&x[0]==='questionnaire')s='cours';
    return '<li data-k="'+x[0]+'" class="'+s+'"><span class="n">'+(s==='fait'?'✓':i+1)+'</span><div class="et bloc"><h3>'+h(x[1])+'</h3><p>'+h(x[2])+'</p><span class="st '+(s==='fait'?'s-vendu':s==='cours'?'s-nouveau':'s-hors_cible')+'">'+lab[s]+'</span>'+(a?'<div class="act">'+a+'</div>':'')+'</div></li>'}).join('')+'</ol>'+
   (mesBonus().length?'<p class="etiq">Vos bonus</p>'+rBonus():'')+
-  (L.length||S.pubs.length||S.admin?'<p class="etiq">Vos livrables</p><div class="liste">'+L.map(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
-   var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
-   return '<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':'')}).join('')+S.pubs.map(function(p){return '<a class="action" href="#" onclick="event.preventDefault();voirPub(\''+p.id+'\')">'+ico(p.type==='script'?'doc':'play','b')+'<span class="tx"><b>'+h(p.titre)+'</b><span>'+(p.type==='script'?'Script':'Publicité')+' · '+etat[p.statut]+'</span></span>'+CHEV+'</a>'}).join('')+'</div>'+adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)'):'')+
+  rLivrables()+
   (F.length?'<p class="etiq">Formation</p><div class="liste">'+F.map(function(f){var tx=ico('play','v')+'<span class="tx"><b>'+h(f.titre)+'</b><span>'+h(f.detail||'')+'</span></span>'+CHEV;
    return f.video_path?'<button class="action" onclick="voirFichier(\''+h(f.video_path)+'\')">'+tx+'</button>':'<a class="action" target="_blank" rel="noopener" href="'+u(f.url)+'">'+tx+'</a>'}).join('')+'</div>':'');
 }
+
+/* Vos livrables : les pubs sont rangées par groupe, le reste (site, documents) reste seul */
+function rLivrables(){var L=S.livrables,etat={a_valider:'À valider',validee:'Validé',a_modifier:'Modifications demandées'},seuls=[],G={};
+ if(!(L.length||S.pubs.length||S.admin))return '';
+ function ranger(n,x){if(n)(G[n]=G[n]||[]).push(x);else seuls.push(x)}
+ L.forEach(function(l){var nm=(l.medias||[]).length,ok=l.url||l.fichier_path||nm;
+  var clic=nm?'href="#" onclick="event.preventDefault();ouvrirLivrable(\''+l.id+'\')"':l.url?'href="'+u(l.url)+'" target="_blank" rel="noopener"':l.fichier_path?'href="#" onclick="event.preventDefault();voirFichier(\''+h(l.fichier_path)+'\')"':'';
+  ranger(l.lot,'<a class="action" '+clic+'>'+ico(nm?'play':l.url?'lien':'doc',ok?'b':'p')+'<span class="tx"><b>'+h(l.titre)+'</b><span>'+h(ok?(l.detail||l.bouton||'Ouvrir'):'À venir')+'</span></span>'+(ok?CHEV:'')+'</a>'+(S.admin?'<button class="adm-lien" onclick="ADMIN.suppr(\'livrables\',\''+l.id+'\')">Retirer ce livrable</button>':''))});
+ S.pubs.forEach(function(p){var sc=p.type==='script';ranger(sc?0:p.version||1,'<a class="action" href="#" onclick="event.preventDefault();voirPub(\''+p.id+'\')">'+ico(sc?'doc':'play','b')+'<span class="tx"><b>'+h(p.titre)+'</b><span>'+(sc?'Script':'Publicité')+' · '+etat[p.statut]+'</span></span>'+CHEV+'</a>')});
+ var liste=function(t){return '<div class="liste">'+t.join('')+'</div>'};
+ return '<p class="etiq">Vos livrables</p>'+(seuls.length?liste(seuls):'')+
+  Object.keys(G).sort(function(a,b){return b-a}).map(function(n){return '<p class="groupe">Publicités · Groupe '+n+'<span>'+G[n].length+' pub'+(G[n].length>1?'s':'')+'</span></p>'+liste(G[n])}).join('')+
+  adm('Ajouter un livrable','ADMIN.ajoutLivrable(S.client.id)')}
 
 /* ---------- Bonus offerts ---------- */
 var BONUS={charte:['Charte graphique',650,'Logo, couleurs et typographies de votre marque.'],site:['Site internet',1400,'Votre site professionnel, prêt à recevoir vos clients.']};
@@ -1303,10 +1315,10 @@ function rPubsF(){var liste=S.pubType==='video'?videos():S.pubType==='script'?sc
    :'<button class="btn l" style="margin-top:12px" onclick="avisPub(\''+p.id+'\',null)">'+(p.statut==='validee'?'Annuler ma validation':'Annuler ma demande')+'</button>')+'</div></div>'};
  var vers=[];liste.forEach(function(p){var v=p.version||1;if(vers.indexOf(v)<0)vers.push(v)});vers.sort(function(a,b){return b-a});
  var corps=vers.map(function(v,ix){var l=liste.filter(function(p){return (p.version||1)===v});
-  var tete='<span class="ver-n">Version '+v+'</span><span class="doux">'+(ix===0?'En cours':'Historique')+' · '+l.length+' '+(l.length>1?'éléments':'élément')+' · '+new Date(l.reduce(function(m,p){return p.cree_le<m?p.cree_le:m},l[0].cree_le)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>';
+  var tete='<span class="ver-n">Groupe '+v+'</span><span class="doux">'+(ix===0?'En cours':'Historique')+' · '+l.length+' '+(l.length>1?'éléments':'élément')+' · '+new Date(l.reduce(function(m,p){return p.cree_le<m?p.cree_le:m},l[0].cree_le)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>';
   return vers.length===1?'<div class="pile" style="margin-top:14px">'+l.map(carte).join('')+'</div>':
    '<details class="ver"'+(ix===0?' open':'')+'><summary>'+tete+'</summary><div class="pile" style="margin-top:12px">'+l.map(carte).join('')+'</div></details>'}).join('');
- ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos créations':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+corps);
+ ouvrir('<div class="fh"><h2>'+(S.pubType==='video'?'Vos publicités':'Vos scripts')+'</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Validez, ou dites-nous ce qu’il faut changer.</p>'+corps);
  chargerMedias()}
 async function chargerVideos(){document.querySelectorAll('video[data-v]').forEach(async function(v){if(!v.src){var x=await urlFichier(v.dataset.v);if(x)v.src=x}})}
 function avisPub(id,ok){
@@ -1513,8 +1525,8 @@ window.ADMIN=(function(){
   $('ok').onclick=async function(){var t=$('t_titre').value.trim();if(!t)return $('er').textContent='Écrivez la tâche.';$('ok').disabled=true;
    var r=await sb.from('taches').insert({client_id:id,titre:t,detail:$('t_det').value.trim()||null});if(r.error){$('ok').disabled=false;return $('er').textContent=clair(r.error)}toast('Tâche ajoutée');apres(id)}}
  function ajoutPub(id,type){S.dlg=true;var cre=type!=='script';var vs=(S.pubs||[]).filter(function(p){return (p.type==='script')===!cre}).map(function(p){return p.version||1}),vmax=vs.length?Math.max.apply(null,vs):0;
-  var selV='<label class="ch">Version</label><select id="p_ver">'+(vmax?'<option value="'+vmax+'">Version '+vmax+' (en cours) : ajouter à ce lot</option><option value="'+(vmax+1)+'">Nouvelle version '+(vmax+1)+' (après retour du client)</option>':'<option value="1">Version 1 (premier lot)</option>')+'</select>';
-  ouvrirF('<div class="fh"><h2>'+(cre?'Envoyer une création':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">'+(cre?'Vidéo, image ou carrousel. ':'')+'Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
+  var selV='<label class="ch">Groupe</label><select id="p_ver">'+(vmax?'<option value="'+vmax+'">Groupe '+vmax+' (en cours) : ajouter à ce groupe</option><option value="'+(vmax+1)+'">Nouveau groupe '+(vmax+1)+'</option>':'<option value="1">Groupe 1 (premier groupe)</option>')+'</select>';
+  ouvrirF('<div class="fh"><h2>'+(cre?'Envoyer une publicité':'Envoyer un script')+'</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">'+(cre?'Vidéo, image ou carrousel. ':'')+'Le client la reçoit dans Projet et clique « Je valide » ou demande des modifications.</p>'+
    selV+champ('p_titre','Titre (ex. : Pub 1 – Facture divisée par 3)')+champ('p_script',cre?'Texte de la pub (facultatif)':'Le script','','area')+FICH+
    champ('p_url','ou un lien (Drive, WeTransfer… pour les gros fichiers)')+
    '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Envoyer au client</button>');suiviFichiers();
@@ -1531,11 +1543,11 @@ window.ADMIN=(function(){
   try{toast('Envoi du logo…');var p=await deposer(f,'pub');var r=await sb.from('clients').update({logo_path:p}).eq('id',id);if(r.error)throw new Error(clair(r.error));c.logo_path=p;toast('Logo enregistré')}catch(e){toast(e.message)}}
  function ajoutLivrable(id){S.dlg=true;
   ouvrirF('<div class="fh"><h2>Ajouter un livrable</h2><button class="x" onclick="ADMIN.retour(\''+id+'\')">×</button></div><p class="doux pt">Il apparaît dans Projet, « Vos livrables ».</p>'+
-   '<label class="ch">C’est un bonus offert ?</label><select id="l_bonus"><option value="">Non, livrable normal</option>'+BONUS.map(function(b){return '<option value="'+b[0]+'">Oui : '+b[1]+'</option>'}).join('')+'</select>'+champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_det','Petite description (facultatif)')+champ('l_url','Lien (https://…)')+FICH+
+   '<label class="ch">C’est un bonus offert ?</label><select id="l_bonus"><option value="">Non, livrable normal</option>'+BONUS.map(function(b){return '<option value="'+b[0]+'">Oui : '+b[1]+'</option>'}).join('')+'</select>'+champ('l_titre','Titre (ex. : Votre site internet)')+champ('l_det','Petite description (facultatif)')+champ('l_url','Lien (https://…)')+champ('l_lot','Numéro du groupe de publicités (vide si ce n’est pas une pub)')+FICH+
    '<div class="err" id="er"></div><button class="btn" id="ok" style="margin-top:12px">Ajouter</button>');suiviFichiers();
   $('ok').onclick=async function(){var t=$('l_titre').value.trim(),url=$('l_url').value.trim()||null;if(!t)return $('er').textContent='Indiquez un titre.';
    if(!url&&!$('x_fi').files.length)return $('er').textContent='Collez un lien ou choisissez des fichiers.';$('ok').disabled=true;
-   try{var m=await envoyerFichiers(id,'livrable');var r=await sb.from('livrables').insert({client_id:id,titre:t,bonus:$('l_bonus').value||null,detail:$('l_det').value.trim()||null,url:url,medias:m,ordre:Date.now()%1e9});if(r.error)throw new Error(clair(r.error));toast('Livrable ajouté');prevenir(id,'livrable');apres(id)}
+   try{var m=await envoyerFichiers(id,'livrable');var r=await sb.from('livrables').insert({client_id:id,titre:t,bonus:$('l_bonus').value||null,detail:$('l_det').value.trim()||null,url:url,medias:m,lot:parseInt($('l_lot').value,10)||null,ordre:Date.now()%1e9});if(r.error)throw new Error(clair(r.error));toast('Livrable ajouté');prevenir(id,'livrable');apres(id)}
    catch(e){$('er').textContent=e.message;$('ok').disabled=false}}}
 
  function ouvrirF(html){window.ouvrir(html);var c=A.clients.find(function(x){return x.id===A.ouvert});
