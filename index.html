@@ -1368,12 +1368,13 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients'),sb.rpc('acces_clients')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
    s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
   (r[2].data||[]).forEach(function(p){var s=A.stats[p.client_id]=A.stats[p.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};if(p.vu_le&&(!s.vu||D(p.vu_le)>D(s.vu)))s.vu=p.vu_le;s.compte=true});
   (r[3].data||[]).forEach(function(a){var s=A.stats[a.client_id]=A.stats[a.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};s.alertes=Number(a.n)});
+  (r[4].data||[]).forEach(function(a){var s=A.stats[a.client_id]=A.stats[a.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};s.envoye=a.envoye_le;s.ouvert=a.ouvert_le});
   liste()}
 
  function liste(){
@@ -1385,6 +1386,9 @@ window.ADMIN=(function(){
   '<p class="etiq">Pour tous les clients</p><div class="liste"><button class="action" onclick="ADMIN.formation()">'+ico('play','v')+'<span class="tx"><b>Formation</b><span>Les vidéos que voient tous vos clients</span></span>'+CHEV+'</button></div>'+
   '<button class="deco" onclick="sortir()">Se déconnecter</button></main>'}
  function depuis(d){var j=Math.floor((Date.now()-d)/864e5);return j<1?'Aujourd’hui':j<2?'Hier':j<60?'Il y a '+j+' jours':'Il y a '+Math.round(j/30)+' mois'}
+ /* Statut de l'accès : envoyé -> lien ouvert -> entré dans son espace */
+ function statutAcces(s){if(s.vu)return ['Entré dans son espace','Dernière visite '+minus(quand(s.vu)),'--vert'];if(!s.envoye)return ['Pas encore envoyé','','--doux'];
+  return [s.ouvert?'Lien ouvert, pas encore entré':'Envoyé, pas encore ouvert','Envoyé '+minus(quandF(s.envoye)),'--orange']}
  function ligneC(c){var s=A.stats[c.id]||{},vu=s.vu?D(s.vu):0,enLigne=vu&&Date.now()-vu<3*6e4,nc=Object.keys(s.camp||{}).length;
   var etat=enLigne?['En ligne','on']:s.vu?['Hors ligne','off']:s.compte?['Jamais connecté','jam']:['Pas encore invité','off'];
   var cree=D(c.cree_le);
@@ -1393,6 +1397,7 @@ window.ADMIN=(function(){
    '<div><span>Espace créé</span><b>'+depuis(cree)+'</b><small>'+cree.toLocaleDateString('fr-FR')+'</small></div>'+
    '<div><span>Campagnes actives</span><b>'+nc+'</b><small>avec un lead cette semaine</small></div>'+
    '<div><span>Contacts cette semaine</span><b>'+(s.sem||0)+'</b><small>'+(s.rdv||0)+' RDV · '+(s.ventes||0)+' vente'+((s.ventes||0)>1?'s':'')+(s.ca?' ('+euros(s.ca)+')':'')+'</small></div></div>'+
+   '<div class="cc-g" style="margin-top:8px"><div><span>Accès client</span><b style="color:var('+statutAcces(s)[2]+')">'+statutAcces(s)[0]+'</b><small>'+statutAcces(s)[1]+'</small></div></div>'+
    '<div class="cc-g" style="margin-top:8px"><div><span>Alertes sur le téléphone / PC</span><b style="color:var('+(s.alertes?'--vert':'--doux')+')">'+(s.alertes?'Activées ('+s.alertes+' appareil'+(s.alertes>1?'s':'')+')':(s.compte?'Pas activées':'Pas encore'))+'</b></div></div>'+
    ((s.acc||!c.sheet_id)?'<p class="cc-al">'+(s.acc?'<b style="color:var(--orange)">'+s.acc+' à appeler</b>':'')+(s.acc&&!c.sheet_id?' · ':'')+(c.sheet_id?'':'<span style="color:var(--rouge)">Sheet non relié</span>')+'</p>':'')+
    '<div class="deux cc-b"><button class="btn l petit" onclick="ADMIN.fiche(\''+c.id+'\')">Détail client</button><a class="btn petit" href="'+CFG.base+h(c.slug)+'/">'+svg('play')+'Vue client</a></div></div>'}
@@ -1444,7 +1449,7 @@ window.ADMIN=(function(){
    sb.from('retours').select('*').eq('client_id',id).order('le',{ascending:false})]);
   var liv=r[0].data||[],pubs=r[1].data||[],onb=r[2].data,fic=r[3].data||[],e=c.etapes||{},s=A.stats[id]||{};
   var lab={a_valider:['À valider','s-a_rappeler'],validee:['Validée','s-devis_accepte'],a_modifier:['Modifs demandées','s-devis_refuse']};
-  var acces=s.compte?(s.vu?'Connecté '+quand(s.vu):'Accès envoyés, jamais connecté'):'Accès pas encore envoyés';
+  var sa=statutAcces(s),acces=sa[0]+(sa[1]?' · '+sa[1]:'');
   ouvrirF('<div class="fh">'+avatar(c.entreprise)+'<div style="min-width:0"><h2>'+h(c.entreprise)+'</h2><span class="doux pt">'+h(acces)+'</span></div><button class="x" onclick="fermer()">×</button></div>'+
   (c.actif===false?'<div class="aide">Client archivé : le robot ne lit plus son Sheet. Son espace reste accessible.</div>':'')+
   carte('Son espace',
@@ -1558,7 +1563,7 @@ window.ADMIN=(function(){
   if(!confirm('Envoyer maintenant un e-mail à '+c.email+' ?'))return;
   var s=(await sb.auth.getSession()).data.session;
   var r=await fetch(CFG.url+'/functions/v1/inviter',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,apikey:CFG.cle},body:JSON.stringify({client_id:id})});
-  var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){(A.stats[id]=A.stats[id]||{}).compte=true}}
+  var j=await r.json().catch(function(){return {}});toast(j.ok?'C’est parti : '+j.mode:'Échec : '+(j.erreur||r.status));if(j.ok){var st=A.stats[id]=A.stats[id]||{};st.compte=true;st.envoye=new Date().toISOString();st.ouvert=null;fiche(id)}}
  function copier(id){var c=A.clients.find(function(x){return x.id===id});navigator.clipboard.writeText(lienClient(c)).then(function(){toast('Lien copié')})}
  return {modele:modele,masquerTache:masquerTache,logo:logo,message:message,basculeTache:basculeTache,ajoutTache:ajoutTache,retour:retour,ajoutPub:ajoutPub,ajoutLivrable:ajoutLivrable,archiver:archiver,supprimerEspace:supprimerEspace,modifPub:modifPub,formation:formation,supprF:supprF,monter:monter,ouvrir:ouvrir,nouveau:nouveau,fiche:fiche,etape:etape,sauver:sauver,suppr:suppr,inviter:inviter,copier:copier};
 })();
