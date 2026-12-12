@@ -1431,7 +1431,7 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients'),sb.rpc('acces_clients')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null).is('etiquette',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients'),sb.rpc('acces_clients')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
    s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
