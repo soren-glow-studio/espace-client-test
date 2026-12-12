@@ -88,8 +88,14 @@ main.w{padding-bottom:70px}.page{display:none}.page.on{display:block;animation:i
 .jauge .k{font-size:11px;font-weight:600;color:var(--clair);text-transform:uppercase;letter-spacing:.09em}
 .jauge b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin:6px 0 14px}
 .jauge .pc{float:right;font-size:13px;color:var(--doux);font-variant-numeric:tabular-nums}
-.barre{height:6px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
-.barre i{display:block;height:100%;background:linear-gradient(90deg,#3a63f0,#8fb0ff);border-radius:99px;box-shadow:0 0 12px rgba(77,124,255,.7)}
+.barre{position:relative;height:8px;background:rgba(255,255,255,.07);border-radius:99px}
+/* Bleu du chargement, vivant : deux couches de reflets qui coulent à des vitesses différentes, une goutte de lumière au bout */
+.barre i{display:block;position:relative;height:100%;border-radius:99px;background:linear-gradient(90deg,#1233a8,#2f63ff 40%,#4d7dff 72%,#cfdcff);box-shadow:0 0 18px 1px rgba(90,140,255,.65)}
+.barre i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 22px 6px at 50% 0,rgba(214,228,255,.75),transparent 70%) 0 0/54px 100%,radial-gradient(ellipse 28px 7px at 50% 100%,rgba(120,170,255,.8),transparent 70%) 0 0/82px 100%;animation:liquide 2.8s linear infinite}
+.barre i::after{content:"";position:absolute;right:-3px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(120,160,255,.95);animation:goutte 1.8s ease-in-out infinite}
+@keyframes liquide{to{background-position:216px 0,-164px 0}}
+@keyframes goutte{50%{box-shadow:0 0 18px 7px rgba(120,160,255,.75)}}
+@media (prefers-reduced-motion:reduce){.barre i::before,.barre i::after{animation:none}}
 /* Puces filtres */
 .puces{display:flex;gap:6px;overflow-x:auto;padding:2px 18px 12px;margin:0 -18px;scrollbar-width:none}
 .puces::-webkit-scrollbar{display:none}
@@ -373,7 +379,7 @@ main.w{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 .grosbloc{padding:14px}
 .grosbloc .chiffres{margin:0}
 /* Résultats de campagne : une seule carte, blanc sur nuit, filets fins, comme le titre de la bannière */
-.grosbloc.resultats{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% -30%,rgba(61,107,255,.22),transparent 62%),var(--carte);border-color:var(--bord2)}
+.grosbloc.resultats{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% -30%,rgba(47,99,255,.32),transparent 62%),var(--carte);border-color:var(--bord2)}
 .ca{text-align:center;padding:30px 16px 26px}
 .ca span,.resultats .chiffres span{display:block;font-size:10.5px;font-weight:500;color:var(--doux);text-transform:uppercase;letter-spacing:.18em}
 .ca b{display:block;margin-top:10px;font-family:'Montserrat',sans-serif;font-size:clamp(38px,11vw,54px);font-weight:200;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
