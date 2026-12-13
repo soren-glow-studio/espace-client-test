@@ -1101,7 +1101,7 @@ function trace(id,type){var l=S.leads.find(function(x){return x.id===id});if(!l)
 function ouvrir(html){$('feuille').dataset.id='';$('feuille').innerHTML='<div class="poignee"></div>'+html;$('voile').classList.add('on');document.body.style.overflow='hidden'}
 function fermer(){if(S.dlg==='onb'&&autoOnb.t)sauverOnb();$('voile').classList.remove('on');document.body.style.overflow='';S.ouvert=null;S.dlg=null;if(S.page)history.replaceState(null,'',location.pathname+'#'+S.page)}
 $('voile').onclick=function(e){if(e.target.id==='voile')fermer()};
-async function ouvrirLead(id){S.ouvert=id;S.choix=null;S.dlg=null;history.replaceState(null,'',location.pathname+'#'+S.page+'/'+id);rFiche();await chargerActs(id)}
+async function ouvrirLead(id){var l=S.leads.find(function(x){return x.id===id});S.ouvert=id;S.choix=l&&CHOIX.indexOf(l.statut)>=0?l.statut:null;S.obj=(l&&l.objection)||null;S.dlg=null;history.replaceState(null,'',location.pathname+'#'+S.page+'/'+id);rFiche();await chargerActs(id)}
 async function chargerActs(id){var r=await sb.from('activites').select('*').eq('lead_id',id).order('le',{ascending:false});S.acts[id]=r.data||[];if(S.ouvert===id&&!S.dlg)rFiche()}
 var CHOIX=['nrp','a_rappeler','rdv','rdv_non_honore','devis_envoye','devis_accepte','devis_refuse','perdu','hors_zone'];
 var GARDE=['note','dt','ad','mt'];
@@ -1124,7 +1124,7 @@ function rFiche(){
   '<label class="ch">1. Statut <em>*</em></label><select id="stsel" class="stsel" onchange="choisir(this.value)"><option value=""'+(S.choix?'':' selected')+' disabled>Choisir le statut…</option>'+CHOIX.map(function(k){
    return '<option value="'+k+'"'+(S.choix===k?' selected':'')+'>'+ST[k]+(l.statut===k?' (actuel)':'')+'</option>'}).join('')+'</select>'+
   '<div id="extra">'+extraFull(S.choix,l)+'</div>'+
-  '<label class="ch">2. Note <em>*</em></label><textarea id="note" placeholder="Ce qu’il a dit, ce qui est prévu… (ex. : maison de 120 m², rappeler après 18 h)"></textarea>'+
+  '<label class="ch">2. Note <em>*</em></label>'+(l.notes?'<div class="bloc pt" style="white-space:pre-line;margin-bottom:8px">'+h(l.notes)+'</div>':'')+'<textarea id="note" placeholder="'+(l.notes?'Ajouter une note…':'Ce qu’il a dit, ce qui est prévu… (ex. : maison de 120 m², rappeler après 18 h)')+'"></textarea>'+
   '<div class="err" id="er"></div><button class="btn" id="ok" onclick="enregistrer()">Enregistrer</button></div>';
  var acts=S.acts[l.id];
  html+='<div class="sect"><h3>Historique</h3>'+(acts?(acts.length?'<div class="fil">'+acts.map(ligneAct).join('')+'</div>':'<p class="doux pt">Rien pour l’instant.</p>'):'<p class="doux pt">Chargement…</p>')+'</div>';
@@ -1181,7 +1181,7 @@ async function enregistrer(){var l=S.leads.find(function(x){return x.id===S.ouve
  try{if(s==='devis_accepte'&&$('fi').files[0])c.devis_path=await deposer($('fi').files[0],'devis',l.id);
   var meme=l.statut===s,r=await sb.from('leads').update(c).eq('id',l.id).select().single();if(r.error)throw new Error(r.error.message);
   await sb.from('activites').insert({lead_id:l.id,client_id:l.client_id,type:'note',detail:Object.assign(meme?{texte:note,statut:s}:{texte:note},c.objection?{objection:c.objection}:{})});
-  var i=S.leads.findIndex(function(x){return x.id===l.id});S.leads[i]=r.data;S.choix=null;$('note').value='';
+  var i=S.leads.findIndex(function(x){return x.id===l.id});S.leads[i]=r.data;S.choix=s;$('note').value='';
   toast(stLab(r.data)+' · '+heure(new Date()));rendre();chargerActs(l.id)}
  catch(e){er.textContent='Échec : '+e.message}
  if($('ok'))$('ok').disabled=false}
@@ -1431,7 +1431,7 @@ window.ADMIN=(function(){
 
  async function ouvrir(){
   var r=await Promise.all([sb.from('clients').select('*').order('cree_le',{ascending:false}),
-   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null).is('etiquette',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients'),sb.rpc('acces_clients')]);
+   sb.from('leads').select('client_id,statut,recu_le,rdv_le,montant,campagne').is('supprime_le',null),sb.from('profils').select('client_id,vu_le').eq('role','client'),sb.rpc('alertes_clients'),sb.rpc('acces_clients')]);
   A.clients=r[0].data||[];var sem=Date.now()-7*864e5;A.stats={};
   (r[1].data||[]).forEach(function(l){var s=A.stats[l.client_id]=A.stats[l.client_id]||{sem:0,tot:0,rdv:0,ventes:0,ca:0,acc:0};
    s.tot++;if(D(l.recu_le)>=sem){s.sem++;if(l.campagne){s.camp=s.camp||{};s.camp[l.campagne]=1}}if(l.rdv_le)s.rdv++;if(l.statut==='a_appeler')s.acc++;if(l.statut==='devis_accepte'){s.ventes++;s.ca+=Number(l.montant||0)}});
