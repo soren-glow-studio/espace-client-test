@@ -675,7 +675,10 @@ function etapesDe(c){var b=(c&&c.bonus)||[],out=[];ETAPES.forEach(function(x){ou
 function etatEtape(k){var e=S.client.etapes||{};if(e[k])return e[k];if(ETAPES_BONUS[k]&&S.livrables.some(function(l){return l.bonus===k}))return 'fait';return 'attente'}
 var ST={a_appeler:'À appeler',nrp:'Pas décroché',a_rappeler:'À rappeler',rdv:'RDV pris',rdv_non_honore:'RDV non honoré',devis_envoye:'Devis envoyé',devis_accepte:'Devis accepté',devis_refuse:'Devis refusé',perdu:'Lead perdu',hors_zone:'Hors zone'};
 function stLab(l){return l.statut==='nrp'&&l.tentatives>1?'Pas décroché ×'+l.tentatives:(ST[l.statut]||l.statut)}
-var FILTRES=[['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',['rdv']],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']],['tous','Tous',null]];
+/* RDV obtenu : reste compté après le devis, un refus ou un abandon */
+function aRdv(l){return !l.etiquette&&!!(l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut))}
+function dansFiltre(f,l){return !f[2]||(typeof f[2]==='function'?f[2](l):f[2].indexOf(l.statut)>=0)}
+var FILTRES=[['tous','Tous',null],['a_appeler','À appeler',['a_appeler']],['nrp','Pas décroché',['nrp']],['a_rappeler','À rappeler',['a_rappeler']],['rdv','RDV pris',aRdv],['devis','Devis envoyé',['devis_envoye']],['signes','Devis accepté',['devis_accepte']],['perdus','Perdus',['rdv_non_honore','devis_refuse','perdu','hors_zone']]];
 var ONB=[
  {t:'Votre zone',i:'Pour montrer vos publicités aux bonnes personnes, au bon endroit.',q:[['zone','Où intervenez-vous ? (départements, villes, ou « X km autour de … »)','area',null,'oblig'],['zone_exclure','Des villes ou secteurs à exclure absolument ?','area']]},
  {t:'Vos clients',q:[['prestation_prio','Quelle prestation voulez-vous mettre en avant en priorité dans les publicités ?','area'],['type_client','Décrivez avec le plus de précision possible le type de client que vous voulez qu’on aille chercher avec la campagne (particuliers ou entreprises, âge, type de logement, budget, projet…).','area'],['clients_ideaux','Les clients avec qui vous travaillez le mieux : qu’ont-ils en commun ?','area'],['difference','Qu’est-ce qui vous distingue de vos concurrents locaux ?','area']]},
@@ -685,7 +688,7 @@ var ONB=[
  {t:'Le rappel de vos contacts',i:'Un contact rappelé dans les 5 minutes signe beaucoup plus souvent qu’un contact rappelé le lendemain.',q:[['delai_rappel','En moyenne, sous combien de temps rappelez-vous un nouveau contact ?','choix',['Moins de 5 minutes','Moins d’une heure','Dans la journée','Le lendemain ou plus']],['qui_rappelle','Quelqu’un d’autre que vous rappelle les contacts ? Indiquez son nom et son téléphone (ex. : Paul Durand, 06 12 34 56 78). Si c’est vous, laissez vide : nous avons déjà votre numéro. (facultatif)','text']]}];
 
 var sb=supabase.createClient(CFG.url,CFG.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'a_appeler',page:'accueil',sous:'avancement',urls:{}};
+var S={taches:[],leads:[],acts:{},msgs:[],pubs:[],livrables:[],formations:[],fichiers:[],onb:null,filtre:'tous',page:'accueil',sous:'avancement',urls:{}};
 var $=function(i){return document.getElementById(i)};
 function h(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function u(x){return /^(https:\/\/|\/)/.test(x||'')?h(x):'#'}
@@ -882,7 +885,7 @@ function rAccueil(){
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
  /* Résultats depuis le début : un RDV reste compté après le devis */
  var recus=S.leads.filter(function(l){return !l.etiquette}),ventes=recus.filter(function(l){return l.statut==='devis_accepte'}),ca=ventes.reduce(function(s,l){return s+Number(l.montant||0)},0),
-  nbRdv=recus.filter(function(l){return l.rdv_le||/^(rdv|rdv_non_honore|devis_envoye|devis_accepte|devis_refuse)$/.test(l.statut)}).length;
+  nbRdv=recus.filter(aRdv).length;
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
   (c.message_accueil?'<div class="bloc" style="white-space:pre-line">'+h(c.message_accueil)+'</div>':'')+adm(c.message_accueil?'Modifier le message':'Ajouter un message','ADMIN.message()')+
@@ -944,10 +947,10 @@ function carteRdv(l){var d=D(l.rdv_le);return '<button class="rdv" onclick="ouvr
 function rLeads(){
  var corb=S.corbeille||[],su=S.filtre==='supprimes';
  var f=su?['supprimes']:FILTRES.find(function(x){return x[0]===S.filtre})||FILTRES[0];
- var liste=S.leads.filter(function(l){return !f[2]||f[2].indexOf(l.statut)>=0});
+ var liste=S.leads.filter(function(l){return dansFiltre(f,l)});
  if(f[0]==='rdv')liste.sort(function(a,b){return D(a.rdv_le||0)-D(b.rdv_le||0)});
  if(f[0]==='a_rappeler')liste.sort(function(a,b){return D(a.rappel_le||0)-D(b.rappel_le||0)});
- $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div>'+(S.admin&&S.client.slug==='af-pose'?ADMIN.boutonHisto():'')+'<div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return !x[2]||x[2].indexOf(l.statut)>=0}).length;
+ $('p-leads').innerHTML='<div class="titre"><h2>Vos contacts</h2><span class="doux pt">'+S.leads.length+' au total'+(S.leads.length?' · <button class="lien-btn" onclick="exporter()">'+svg('doc')+'Exporter</button>':'')+'</span></div>'+(S.admin&&S.client.slug==='af-pose'?ADMIN.boutonHisto():'')+'<div class="puces">'+FILTRES.map(function(x){var n=S.leads.filter(function(l){return dansFiltre(x,l)}).length;
   return '<button class="puce'+(x[0]===f[0]?' on':'')+'" onclick="S.filtre=\''+x[0]+'\';rLeads()">'+x[1]+'<i>'+n+'</i></button>'}).join('')+'<button class="puce'+(su?' on':'')+'" onclick="S.filtre=\'supprimes\';rLeads()">Supprimés<i>'+corb.length+'</i></button></div>'+
   (su?(corb.length?'<div class="liste">'+corb.map(carteSuppr).join('')+'</div>':'<div class="vide"><b>Aucun contact supprimé</b></div>'):(liste.length?'<div class="liste">'+liste.map(carteLead).join('')+'</div>':'<div class="vide"><b>Aucun contact ici</b>'+(f[0]==='a_appeler'?'Les nouveaux contacts arrivent ici automatiquement.':'')+'</div>')+
    (corb.length?'<details class="ver" style="margin-top:22px"><summary><span class="ver-n">Contacts supprimés</span><span class="doux">'+corb.length+'</span></summary><div class="liste" style="margin-top:12px">'+corb.map(carteSuppr).join('')+'</div></details>':''));
