@@ -1194,7 +1194,7 @@ function ligneAct(a){var d=a.detail||{},t;
  else if(a.type==='note')t=(d.statut?'Toujours <b>'+h(ST[d.statut]||d.statut)+'</b> · ':'')+'Note : '+h(d.texte||'')+(d.objection?' · Objection : <b>'+h(d.objection)+'</b>':'');
  else if(a.type==='oplead')t='<span style="white-space:pre-line">'+h(d.texte||'')+'</span>';
  else t={appel:'Appel lancé',sms:'SMS : appli ouverte',whatsapp:'WhatsApp : appli ouverte',email:'E-mail : messagerie ouverte'}[a.type]||h(a.type);
- return '<div>'+t+'<small>'+h(quandF(a.le))+'</small></div>'}
+ return '<div>'+t+'<small>'+h(quandF(a.le))+(d.qui?' · '+h(d.qui):'')+'</small></div>'}
 async function maj(champs,msg){var id=S.ouvert;var r=await sb.from('leads').update(champs).eq('id',id).select().single();
  if(r.error){toast('Échec : '+r.error.message);return false}
  var i=S.leads.findIndex(function(x){return x.id===id});S.leads[i]=r.data;S.dlg=null;toast(msg||'Enregistré');rendre();chargerActs(id);return true}
