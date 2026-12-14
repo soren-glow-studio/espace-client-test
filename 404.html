@@ -914,6 +914,7 @@ function rAccueil(){
   (c.prochain_rdv?'<div class="rdv-glow"><span class="doux pt">Prochain rendez-vous avec Glow Studio</span><b>'+h(quandF(c.prochain_rdv))+'</b>'+(c.prochain_rdv_lien?'<a class="btn petit" style="margin-top:10px" target="_blank" rel="noopener" href="'+u(c.prochain_rdv_lien)+'">Rejoindre la visio</a>':'')+'</div>':'')+'</div>'+
   '<p class="retour-lien">Un mot sur notre prestation ? <button class="lien-btn" onclick="ouvrirRetour()">Donner votre avis</button></p>'+
   '<button class="deco" onclick="ouvrirParams()">'+svg('reglages')+'Paramètres</button>';
+ chargerGuide(guide);if(joue)guide.play();
 }
 /* ---------- Avis du client sur la prestation ---------- */
 function ouvrirRetour(){S.ouvert=null;S.dlg=true;var note=null;
