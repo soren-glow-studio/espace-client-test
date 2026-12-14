@@ -638,10 +638,10 @@ body.menu .tiroir a{opacity:1;transform:none}
 .alerte-fam.grand{width:100%;margin:12px 0 0;padding:11px 14px;font-size:14px;text-align:center}
 
 .guide video{width:100%;aspect-ratio:1920/934;border-radius:12px;background:#000;display:block}
-.chap{display:grid;gap:6px;margin-top:12px}
-.chap button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:transparent;color:inherit;font:inherit;cursor:pointer}
-.chap b{flex:none;width:24px;height:24px;border-radius:50%;background:#2f5bea;color:#fff;font-size:12px;display:grid;place-items:center}
-.chap span{flex:1}.chap i{font-style:normal;color:var(--doux2);font-size:12px}
+.passages-t{font-size:12px;color:var(--doux2);margin:12px 0 6px}
+.passages{display:flex;flex-wrap:wrap;gap:6px}
+.passages button{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;border:1px solid var(--bord);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.passages i{font-style:normal;color:#7f9cff;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -886,10 +886,11 @@ async function activerAlertes(){try{
  await enregistrerPush(sub);S.pushOk=true;toast('Alertes activées sur ce téléphone');rendre()}catch(e){toast('Échec : '+e.message)}}
 
 /* ---------- Accueil ---------- */
-/* Vidéo de présentation sur l'accueil, avec chapitres : clients.video_accueil = {path, chapitres:[[secondes,titre]]} */
+/* Vidéo de présentation sur l'accueil : clients.video_accueil = {path, chapitres:[[secondes,titre]]} */
 function rVideoAccueil(){var v=S.client.video_accueil;if(!v||!v.path)return '';
  return '<p class="etiq">Votre guide en vidéo</p><div class="bloc guide"><video id="guide" controls playsinline preload="metadata"></video>'+
-  '<div class="chap">'+(v.chapitres||[]).map(function(c,i){return '<button onclick="chapitre('+Number(c[0])+')"><b>'+(i+1)+'</b><span>'+h(c[1])+'</span><i>'+Math.floor(c[0]/60)+':'+String(c[0]%60).padStart(2,'0')+'</i></button>'}).join('')+'</div></div>'}
+  ((v.chapitres||[]).length?'<p class="passages-t">Aller à un passage de la vidéo</p><div class="passages">'+v.chapitres.map(function(c){return '<button onclick="chapitre('+Number(c[0])+')">▶ <i>'+Math.floor(c[0]/60)+':'+String(c[0]%60).padStart(2,'0')+'</i>'+h(c[1])+'</button>'}).join('')+'</div>':'')+
+  '</div>'}
 function chapitre(t){var v=$('guide');if(!v||!v.src)return;v.currentTime=t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'})}
 /* La vidéo en cours de lecture survit au réaffichage de la page */
 async function chargerGuide(ancien){var n=$('guide');if(!n)return;var p=S.client.video_accueil.path;
