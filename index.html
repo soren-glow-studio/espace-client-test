@@ -723,9 +723,12 @@ function aller(slug){history.replaceState(null,'',CFG.base+(slug?slug+'/':''))}
 var FLUX=(location.hash.match(/type=(invite|recovery|signup|magiclink)/)||[])[1]||'';
 var ERR_LIEN=/error_code=otp_expired|error=access_denied/.test(location.hash+location.search);
 if(ERR_LIEN)history.replaceState(null,'',location.pathname);
+/* Lien d'e-mail « ?th=… » : consommé seulement au clic, car les antivirus de messagerie ouvrent les liens avant le client. */
+var TH=new URLSearchParams(location.search).get('th'),TH_TYPE=new URLSearchParams(location.search).get('type')==='invite'?'invite':'recovery';
 function ecranCnx(mode,msg){
- var titre={login:'Connexion',oubli:'Mot de passe oublié',nouveau:'Choisissez votre mot de passe'}[mode];
+ var titre={login:'Connexion',oubli:'Mot de passe oublié',nouveau:'Choisissez votre mot de passe',activer:'Votre accès'}[mode];
  var corps='';
+ if(mode==='activer')corps='<p class="doux pt">Touchez le bouton pour choisir votre mot de passe.</p><div class="err" id="er"></div><button class="btn" id="go">Choisir mon mot de passe</button>';
  if(mode==='login')corps='<label class="ch">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email">'+
   '<label class="ch">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password">'+
   '<div class="err" id="er"></div><button class="btn" id="go">Se connecter</button><a class="lien" href="#" id="ou">Mot de passe oublié ?</a>';
@@ -742,6 +745,8 @@ function ecranCnx(mode,msg){
   try{
    if(mode==='login'){var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('mdp').value});
     if(r.error)throw new Error(/Invalid login/.test(r.error.message)?'E-mail ou mot de passe incorrect.':r.error.message);await demarrer()}
+   if(mode==='activer'){var r4=await sb.auth.verifyOtp({token_hash:TH,type:TH_TYPE});TH=null;history.replaceState(null,'',location.pathname);
+    if(r4.error)return ecranCnx('oubli','Ce lien a expiré ou a déjà servi. Entrez votre e-mail : vous recevez un nouveau lien tout de suite.');FLUX=TH_TYPE;ecranCnx('nouveau')}
    if(mode==='oubli'){var r2=await sb.auth.resetPasswordForEmail($('em').value.trim(),{redirectTo:location.origin+location.pathname});
     if(r2.error)throw new Error(r2.error.message);ecranCnx('login','Lien envoyé. Regardez vos e-mails (et les indésirables).')}
    if(mode==='nouveau'){var a=$('mdp').value;if(a.length<8)throw new Error('8 caractères minimum.');if(a!==$('mdp2').value)throw new Error('Les deux mots de passe sont différents.');
@@ -751,6 +756,7 @@ function ecranCnx(mode,msg){
 sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){FLUX='recovery';ecranCnx('nouveau')}});
 
 async function demarrer(){
+ if(TH)return ecranCnx('activer');
  var s=(await sb.auth.getSession()).data.session;
  if(!s){if(ERR_LIEN){ERR_LIEN=false;return ecranCnx('oubli','Ce lien a expiré ou a déjà servi. Entrez votre e-mail : vous recevez un nouveau lien tout de suite.')}return ecranCnx('login')}
  if(FLUX==='invite'||FLUX==='recovery'){history.replaceState(null,'',location.pathname);return ecranCnx('nouveau')}
