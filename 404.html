@@ -636,6 +636,12 @@ body.menu .tiroir a{opacity:1;transform:none}
 /* Étiquette du robot Oplead : même nom de famille, autres coordonnées. Volontairement très visible. */
 .alerte-fam{display:block;width:fit-content;max-width:100%;margin:5px 0 3px;padding:4px 10px;border-radius:8px;background:var(--orange);color:#1a1200;font-size:12px;font-weight:700;line-height:1.35;white-space:normal}
 .alerte-fam.grand{width:100%;margin:12px 0 0;padding:11px 14px;font-size:14px;text-align:center}
+
+.guide video{width:100%;aspect-ratio:1920/934;border-radius:12px;background:#000;display:block}
+.chap{display:grid;gap:6px;margin-top:12px}
+.chap button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.chap b{flex:none;width:24px;height:24px;border-radius:50%;background:#2f5bea;color:#fff;font-size:12px;display:grid;place-items:center}
+.chap span{flex:1}.chap i{font-style:normal;color:var(--doux2);font-size:12px}
 </style>
 </head>
 <body>
@@ -880,15 +886,25 @@ async function activerAlertes(){try{
  await enregistrerPush(sub);S.pushOk=true;toast('Alertes activées sur ce téléphone');rendre()}catch(e){toast('Échec : '+e.message)}}
 
 /* ---------- Accueil ---------- */
+/* Vidéo de présentation sur l'accueil, avec chapitres : clients.video_accueil = {path, chapitres:[[secondes,titre]]} */
+function rVideoAccueil(){var v=S.client.video_accueil;if(!v||!v.path)return '';
+ return '<p class="etiq">Votre guide en vidéo</p><div class="bloc guide"><video id="guide" controls playsinline preload="metadata"></video>'+
+  '<div class="chap">'+(v.chapitres||[]).map(function(c,i){return '<button onclick="chapitre('+Number(c[0])+')"><b>'+(i+1)+'</b><span>'+h(c[1])+'</span><i>'+Math.floor(c[0]/60)+':'+String(c[0]%60).padStart(2,'0')+'</i></button>'}).join('')+'</div></div>'}
+function chapitre(t){var v=$('guide');if(!v||!v.src)return;v.currentTime=t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'})}
+/* La vidéo en cours de lecture survit au réaffichage de la page */
+async function chargerGuide(ancien){var n=$('guide');if(!n)return;var p=S.client.video_accueil.path;
+ if(ancien&&ancien.dataset.p===p){n.replaceWith(ancien);return}n.dataset.p=p;var x=await urlFichier(p);if(x&&!n.src)n.src=x+'#t=0.1'}
 function rAccueil(){
  var c=S.client,nv=S.leads.filter(function(l){return l.statut==='a_appeler'}),res=aResultat(),rap=rappels().filter(function(l){return D(l.rappel_le)<Date.now()+864e5}),
   pv=pubsAValider(),av=avancement(),prochains=aVenir().slice(0,3);
  /* Résultats depuis le début : un RDV reste compté après le devis */
  var recus=S.leads.filter(function(l){return !l.etiquette}),ventes=recus.filter(function(l){return l.statut==='devis_accepte'}),ca=ventes.reduce(function(s,l){return s+Number(l.montant||0)},0),
   nbRdv=recus.filter(aRdv).length;
+ var guide=$('guide'),joue=guide&&!guide.paused;
  $('p-accueil').innerHTML='<div class="banniere">'+FOND+LOGO+'<small>ESPACE CLIENT</small><h1>'+h(c.entreprise)+'</h1></div>'+
   '<p class="bonjour">Bonjour '+h(c.contact||'')+'</p><p class="sousbonjour">'+(resteTaches()?'Voici ce qui vous attend aujourd’hui.':'Tout est à jour. Rien à faire pour l’instant.')+'</p>'+
   (c.message_accueil?'<div class="bloc" style="white-space:pre-line">'+h(c.message_accueil)+'</div>':'')+adm(c.message_accueil?'Modifier le message':'Ajouter un message','ADMIN.message()')+
+  rVideoAccueil()+
   rBonus(true)+rTaches()+
   '<p class="etiq">Résultats de votre campagne</p><div class="bloc grosbloc resultats">'+
   (ca?'<div class="ca"><span>Chiffre d’affaires</span><b>'+euros(ca)+'</b></div>':'')+
