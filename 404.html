@@ -922,17 +922,19 @@ function tachesAuto(){var t=[],al=etatAlertes(),o=S.onb,ta=S.client.taches_activ
  if(al==='ios')t.push({auto:1,k:'alertes',titre:'Activer les alertes sur votre iPhone',detail:'2 minutes, une seule fois. Tuto en images.',js:"ouvrirTuto('ios')"});
  return t}
 function versEtape(k){page('projet');setTimeout(function(){var li=document.querySelector('#p-projet li[data-k="'+k+'"]');if(!li)return;li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.add('flash');setTimeout(function(){li.classList.remove('flash')},2200)},80)}
-function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fait,titre:x.titre,detail:x.detail,le:x.fait_le}});var a=tachesAuto(),vus={};
+function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fait,titre:x.titre,detail:x.detail,le:x.fait_le}}).sort(function(x,y){return !!x.fait-!!y.fait});var a=tachesAuto(),vus={}; /* à titre égal, la tâche à faire l’emporte sur la tâche cochée */
  var ca=S.client.taches_masquees||[];return a.filter(function(t){return ca.indexOf(t.k)<0}).concat(m).filter(function(t){var k=t.titre.toLowerCase().replace(/[^a-z]/g,'');if(vus[k])return false;vus[k]=1;return true})}
 function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
 function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':''):' onclick="cocherTache(\''+t.id+'\')"';
  return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox" data-id="'+(t.id||'')+'"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
   '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
   (t.auto&&!t.fait?CHEV:'')+(S.admin&&t.auto?'<button class="adm-lien" onclick="ADMIN.masquerTache(\''+t.k+'\',true)">Masquer</button>':'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
-function rTaches(){var af=toutesTaches().filter(function(t){return !t.fait}),ta=S.client.taches_actives||[];
+function rTaches(){var tt=toutesTaches(),af=tt.filter(function(t){return !t.fait}),faites=tt.filter(function(t){return t.fait&&!t.auto}),ta=S.client.taches_actives||[];
  var bas=function(k,txt){return S.admin?'<label class="adm-bascule"><input type="checkbox"'+(ta.indexOf(k)>=0?' checked':'')+' onchange="ADMIN.basculeTache(\''+k+'\',this.checked)"> Afficher « '+txt+' » (quand il y en a à valider)</label>':''};
  return '<div class="titre" style="margin-top:20px"><h2 style="font-size:18px">Vos tâches</h2><span class="doux pt">'+(af.length?af.length+' à faire':'Tout est fait')+'</span></div>'+
   '<div class="taches">'+af.map(ligneTache).join('')+(af.length?'':'<p class="doux pt" style="padding:12px">Rien à faire de votre côté. Bravo.</p>')+'</div>'+
+  /* Cochée par erreur : elle reste ici, on la décoche d’un clic */
+  (faites.length?'<details class="ver"><summary><span class="ver-n">Tâches faites</span><span class="doux">'+faites.length+'</span></summary><div class="taches">'+faites.map(ligneTache).join('')+'</div></details>':'')+
   (S.admin&&(S.client.taches_masquees||[]).length?'<p class="doux pt" style="margin:8px 0">Masquées au client : '+S.client.taches_masquees.map(function(k){return (NOMS_TACHES[k]||k)+' <button class="lien-btn" onclick="ADMIN.masquerTache(\''+k+'\',false)">Réafficher</button>'}).join(' · ')+'</p>':'')+
   adm('Ajouter une tâche','ADMIN.ajoutTache(S.client.id)')}
 var NOMS_TACHES={appeler:'Contacts à appeler',resultat:'Résultat des RDV',rappels:'Rappels du jour',tv:'TeamViewer',fb:'Accès Facebook',questionnaire:'Formulaire de lancement',scripts:'Valider les scripts',pubs:'Valider les publicités',alertes:'Alertes'};
