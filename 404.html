@@ -645,6 +645,7 @@ body.menu .tiroir a{opacity:1;transform:none}
 .adm-info{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(251,191,36,.14);border:1px solid #f59e0b;color:#fbbf24;font-size:13px}.adm-info span{font-size:12px;opacity:.85}
 .tache .ttx .adm-info{margin-top:6px}.tache.faite .ttx .adm-info b,.ttx .adm-info b{display:inline;text-decoration:none;color:#fbbf24;font-size:13px}.ttx .adm-info span{color:#fbbf24;font-size:12px;margin:0}
 label.ch em{color:var(--rouge);font-style:normal;font-weight:700}
+.etp i{position:relative;overflow:hidden}.etp i b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#3a63f0,#8fb0ff);box-shadow:0 0 8px rgba(77,124,255,.6);transition:width .35s ease}
 </style>
 </head>
 <body>
@@ -1394,7 +1395,7 @@ async function envoyerAvis(id,ok,c){var r=await sb.rpc('repondre_pub',{p_id:id,p
  var y=$('feuille').scrollTop;rendre();rPubsF();$('feuille').scrollTop=y}
 
 /* ---------- Questionnaire (fenêtre, enregistrement automatique) ---------- */
-function ouvrirOnb(){S.ouvert=null;S.dlg='onb';S.onbVoir=S.onb.termine;rOnbF()}
+function ouvrirOnb(){S.ouvert=null;S.dlg='onb';S.onbQ=0;S.onbVoir=S.onb.termine;rOnbF()}
 function vu(q,R){return !q[5]||[].concat(R[q[5][0]]||[]).indexOf(q[5][1])>=0}
 function rempli(q,R){var v=R[q[0]];if(q[2]==='depot')return S.fichiers.some(function(f){return f.categorie===q[3]});return Array.isArray(v)?v.length>0:!!String(v||'').trim()}
 function etoile(q){return q[4]==='oblig'?' <em>*</em>':''}
@@ -1403,20 +1404,19 @@ function rOnbF(){var o=S.onb,R=o.reponses||{},haut=($('feuille')||{}).scrollTop|
   ouvrir('<div class="fh"><h2>Mes réponses</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Merci ! Vos réponses servent à écrire vos publicités.</p>'+(S.admin&&o.termine&&o.maj?'<div class="adm-info"><b>Le client a rempli le formulaire</b><span>'+h(quandF(o.maj))+' · visible par vous seul</span></div>':'')+
   ONB.map(function(e){return '<div class="sect"><h3>'+h(e.t)+'</h3><div class="bloc infos">'+e.q.filter(function(q){return vu(q,R)}).map(function(q){var v=R[q[0]];if(q[2]==='depot'){var n=S.fichiers.filter(function(f){return f.categorie===q[3]}).length;v=n?n+' fichier'+(n>1?'s':''):''}
    return '<div class="info"><span>'+h(q[1])+'</span><span>'+h(Array.isArray(v)?v.join(', '):(v||'—'))+'</span></div>'+(S.admin&&q[2]==='depot'?dernierDepot(q[3]):'')}).join('')+'</div></div>'}).join('')+
-  '<button class="btn l" style="margin-top:18px" onclick="S.onbVoir=false;S.onb.etape=0;rOnbF()">'+svg('edit')+'Modifier mes réponses</button>');return}
- var i=Math.min(o.etape,ONB.length-1),e=ONB[i];
+  '<button class="btn l" style="margin-top:18px" onclick="S.onbVoir=false;S.onb.etape=0;S.onbQ=0;rOnbF()">'+svg('edit')+'Modifier mes réponses</button>');return}
+ var i=Math.min(o.etape,ONB.length-1),e=ONB[i],vis=e.q.filter(function(q){return vu(q,R)}),j=Math.max(0,Math.min(S.onbQ||0,vis.length-1)),dernier=i===ONB.length-1&&j===vis.length-1;
  ouvrir('<div class="fh"><div><span class="doux pt">Étape '+(i+1)+' sur '+ONB.length+'</span><h2>'+h(e.t)+'</h2></div><button class="x" onclick="fermer()">×</button></div>'+
-  '<div class="etp">'+ONB.map(function(x,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+(e.i?'<div class="onb-intro">'+h(e.i)+'</div>':'')+'<p class="sauve" id="sauve">Enregistré automatiquement</p><div id="onbf">'+
-     e.q.filter(function(q){return vu(q,R)}).map(function(q){var v=R[q[0]];
-    if(q[2]==='text')return '<label class="ch">'+h(q[1])+etoile(q)+'</label><input data-k="'+q[0]+'" value="'+h(v||'')+'">';
+  '<div class="etp">'+ONB.map(function(x,k){return '<i class="'+(k<i?'on':'')+'">'+(k===i?'<b style="width:'+Math.round((j+1)/(vis.length+1)*100)+'%"></b>':'')+'</i>'}).join('')+'</div>'+(e.i&&j===0?'<div class="onb-intro">'+h(e.i)+'</div>':'')+'<p class="sauve" id="sauve">Enregistré automatiquement</p><div id="onbf">'+
+     [vis[j]].map(function(q){var v=R[q[0]];
+if(q[2]==='text')return '<label class="ch">'+h(q[1])+etoile(q)+'</label><input data-k="'+q[0]+'" value="'+h(v||'')+'">';
    if(q[2]==='area')return '<label class="ch">'+h(q[1])+etoile(q)+'</label><textarea data-k="'+q[0]+'">'+h(v||'')+'</textarea>';
    if(q[2]==='choix')return '<label class="ch">'+h(q[1])+etoile(q)+'</label><div class="cases" data-c="'+q[0]+'">'+q[3].map(function(c){return '<label><input type="radio" name="r_'+q[0]+'" value="'+h(c)+'"'+((v||[]).indexOf(c)>=0?' checked':'')+'>'+h(c)+'</label>'}).join('')+'</div>';
    if(q[2]==='cases')return '<label class="ch">'+h(q[1])+etoile(q)+'</label><div class="cases" data-c="'+q[0]+'">'+q[3].map(function(c){return '<label><input type="checkbox" value="'+h(c)+'"'+((v||[]).indexOf(c)>=0?' checked':'')+'>'+h(c)+'</label>'}).join('')+'</div>';
    if(q[2]==='depot'){var fs=S.fichiers.filter(function(f){return f.categorie===q[3]});return '<label class="ch">'+h(q[1])+etoile(q)+'</label><label class="depot">'+svg('plus')+'Ajouter des fichiers<input type="file" multiple data-d="'+q[3]+'"'+(false?'':'')+'></label><div class="vignettes">'+fs.map(vignette).join('')+'</div>'}
-  }).join('')+'</div><div class="deux" style="margin-top:20px">'+(i>0?'<button class="btn l" onclick="etapeOnb(-1)">Précédent</button>':'<button class="btn l" onclick="fermer()">Plus tard</button>')+
-  '<button class="btn" onclick="etapeOnb(1)">'+(i===ONB.length-1?'Envoyer mes réponses':'Suivant')+'</button></div>');
+  }).join('')+'</div><div class="deux" style="margin-top:20px">'+((i>0||j>0)?'<button class="btn l" onclick="etapeOnb(-1)">Précédent</button>':'<button class="btn l" onclick="fermer()">Plus tard</button>')+
+  '<button class="btn" onclick="etapeOnb(1)">'+(dernier?'Envoyer mes réponses':'Suivant')+'</button></div>');
  var f=$('onbf');f.addEventListener('input',autoOnb);f.addEventListener('change',autoOnb);
- f.querySelectorAll('.cases[data-c]').forEach(function(c){if(ONB.some(function(x){return x.q.some(function(q){return q[5]&&q[5][0]===c.dataset.c})}))c.addEventListener('change',function(){garderOnb();rOnbF()})});
  if(haut)$('feuille').scrollTop=haut;
  f.querySelectorAll('input[data-d]').forEach(function(inp){inp.onchange=async function(ev){ev.stopPropagation();var fs=[].slice.call(this.files);if(!fs.length)return;toast('Envoi de '+fs.length+' fichier(s)…');
   try{for(var x of fs)await deposer(x,this.dataset.d);toast('Fichiers envoyés')}catch(er){toast(er.message)}garderOnb();rOnbF();chargerVignettes()}});
@@ -1432,9 +1432,14 @@ async function sauverOnb(){clearTimeout(autoOnb.t);var o=S.onb;
  var r=await sb.from('onboarding').upsert({client_id:S.client.id,reponses:o.reponses||{},etape:o.etape,termine:!!o.termine,maj:new Date().toISOString()});
  var s=$('sauve');if(s){s.textContent=r.error?'Pas de connexion : on réessaie…':'Enregistré automatiquement';s.classList.toggle('ok2',!r.error)}
  if(r.error)autoOnb.t=setTimeout(sauverOnb,4000);return !r.error}
-async function etapeOnb(sens){garderOnb();var o=S.onb,fin=sens>0&&o.etape>=ONB.length-1;
- if(sens>0){var R=o.reponses||{},vus=ONB[Math.min(o.etape,ONB.length-1)].q.filter(function(q){return q[4]==='oblig'&&vu(q,R)}),manque=vus.filter(function(q){return q[6]?!vus.some(function(x){return x[6]===q[6]&&rempli(x,R)}):!rempli(q,R)});if(manque.length){toast(manque[0][6]?'Merci de renseigner au moins l’une des réponses marquées *':'Merci de répondre : '+manque[0][1].split(' ?')[0].split(' (')[0]+(manque[0][2]==='depot'?'':' ?'));return}}
- if(fin)o.termine=true;else o.etape=Math.max(0,Math.min(ONB.length-1,o.etape+sens));
+async function etapeOnb(sens){garderOnb();var o=S.onb,R=o.reponses||{},i=Math.min(o.etape,ONB.length-1),vis=ONB[i].q.filter(function(q){return vu(q,R)}),j=Math.max(0,Math.min(S.onbQ||0,vis.length-1)),q=vis[j];
+ if(sens>0&&q[4]==='oblig'){
+  if(q[6]){var gr=vis.filter(function(x){return x[6]===q[6]});if(gr[gr.length-1]===q&&!gr.some(function(x){return rempli(x,R)})){toast('Il faut au moins l’un des deux : le lien ou des fichiers.');return}}
+  else if(!rempli(q,R)){toast(q[2]==='depot'?'Ajoutez au moins un fichier pour continuer.':q[2]==='choix'?'Choisissez une réponse pour continuer.':'Merci de répondre pour continuer.');return}}
+ var fin=sens>0&&i===ONB.length-1&&j===vis.length-1;
+ if(sens>0){if(j<vis.length-1)S.onbQ=j+1;else if(!fin){o.etape=i+1;S.onbQ=0}}
+ else{if(j>0)S.onbQ=j-1;else if(i>0){o.etape=i-1;S.onbQ=ONB[i-1].q.filter(function(x){return vu(x,R)}).length-1}}
+ if(fin)o.termine=true;
  await sauverOnb();if(fin){toast('Merci ! Réponses envoyées');fermer();rendre();return}
  rOnbF();$('feuille').scrollTop=0}
 
