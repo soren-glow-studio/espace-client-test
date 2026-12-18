@@ -643,6 +643,7 @@ body.menu .tiroir a{opacity:1;transform:none}
 .passages button{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;border:1px solid var(--bord);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
 .passages i{font-style:normal;color:#7f9cff;font-variant-numeric:tabular-nums}
 .adm-info{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(251,191,36,.14);border:1px solid #f59e0b;color:#fbbf24;font-size:13px}.adm-info span{font-size:12px;opacity:.85}
+.tache .ttx .adm-info{margin-top:6px}.tache.faite .ttx .adm-info b,.ttx .adm-info b{display:inline;text-decoration:none;color:#fbbf24;font-size:13px}.ttx .adm-info span{color:#fbbf24;font-size:12px;margin:0}
 </style>
 </head>
 <body>
@@ -952,7 +953,7 @@ function toutesTaches(){var m=S.taches.map(function(x){return {id:x.id,fait:x.fa
 function resteTaches(){return toutesTaches().filter(function(t){return !t.fait}).length}
 function ligneTache(t){var coche=t.auto?(t.js&&!t.fait?' onclick="'+t.js+'"':''):' onclick="cocherTache(\''+t.id+'\')"';
  return '<div class="tache'+(t.fait?' faite':'')+'"><button class="tbox" data-id="'+(t.id||'')+'"'+coche+' aria-label="'+(t.fait?'Fait':'À faire')+'">'+(t.fait?svg('check'):'')+'</button>'+
-  '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+'</button>'+
+  '<button class="ttx"'+(t.auto&&t.js&&!t.fait?' onclick="'+t.js+'"':t.auto?'':' onclick="cocherTache(\''+t.id+'\')"')+'><b>'+h(t.titre)+'</b>'+(t.detail?'<span>'+h(t.detail)+'</span>':'')+(S.admin&&t.fait&&t.le&&!t.auto?'<span class="adm-info"><b>Le client a coché cette tâche</b><span>'+h(quandF(t.le))+' · visible par vous seul</span></span>':'')+'</button>'+
   (t.auto&&!t.fait?CHEV:'')+(S.admin&&t.auto?'<button class="adm-lien" onclick="ADMIN.masquerTache(\''+t.k+'\',true)">Masquer</button>':'')+(S.admin&&!t.auto?'<button class="adm-lien" onclick="ADMIN.suppr(\'taches\',\''+t.id+'\')">Retirer</button>':'')+'</div>'}
 function rTaches(){var tt=toutesTaches(),af=tt.filter(function(t){return !t.fait}),faites=tt.filter(function(t){return t.fait&&!t.auto}),ta=S.client.taches_actives||[];
  var bas=function(k,txt){return S.admin?'<label class="adm-bascule"><input type="checkbox"'+(ta.indexOf(k)>=0?' checked':'')+' onchange="ADMIN.basculeTache(\''+k+'\',this.checked)"> Afficher « '+txt+' » (quand il y en a à valider)</label>':''};
@@ -1285,7 +1286,7 @@ function boutonPubs(liste,type,nom){if(!liste.length)return '';var a=liste.filte
  return '<button class="btn '+(a?'':'l ')+'petit" onclick="ouvrirPubs(\''+type+'\')">'+svg(type==='video'?'video':'doc')+(a?a+' '+nom+(a>1?'s':'')+' à valider':'Voir les '+nom+'s')+'</button>'}
 function adm(txt,js){return S.admin?'<button class="btn petit adm-btn" onclick="'+js+'">'+svg('plus')+txt+'</button>':''}
 function actionEtape(k,s){var c=S.client,o=S.onb;
- if(k==='questionnaire'){if(s==='fait'&&!o.termine)return '';if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>';
+ if(k==='questionnaire'){if(s==='fait'&&!o.termine)return '';if(o.termine)return '<button class="btn l petit" onclick="ouvrirOnb()">'+svg('check')+'Voir mes réponses</button>'+(S.admin&&o.maj?'<div class="adm-info"><b>Le client a rempli le formulaire</b><span>'+h(quandF(o.maj))+' · visible par vous seul</span></div>':'');
   return '<button class="btn petit" onclick="ouvrirOnb()">'+svg('edit')+(o.etape>0?'Continuer · étape '+(o.etape+1)+'/'+ONB.length:'Remplir le formulaire')+'</button>'}
  if(ETAPES_BONUS[k]){var lv=S.livrables.find(function(l){return l.bonus===k});return (lv?'<button class="btn petit" onclick="ouvrirBonus(\''+lv.id+'\')">'+svg('cadeau')+(k==='site'?'Voir votre site':'Voir votre charte')+'</button>':'')+adm('Ajouter le livrable','ADMIN.ajoutLivrable(S.client.id)')}
  if(k==='scripts')return boutonPubs(scripts(),'script','script')+adm('Ajouter un script',"ADMIN.ajoutPub(S.client.id,'script')");
@@ -1395,9 +1396,9 @@ async function envoyerAvis(id,ok,c){var r=await sb.rpc('repondre_pub',{p_id:id,p
 function ouvrirOnb(){S.ouvert=null;S.dlg='onb';S.onbVoir=S.onb.termine;rOnbF()}
 function rOnbF(){var o=S.onb,R=o.reponses||{};
  if(S.onbVoir){
-  ouvrir('<div class="fh"><h2>Mes réponses</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Merci ! Vos réponses servent à écrire vos publicités.</p>'+
+  ouvrir('<div class="fh"><h2>Mes réponses</h2><button class="x" onclick="fermer()">×</button></div><p class="doux pt" style="margin-top:6px">Merci ! Vos réponses servent à écrire vos publicités.</p>'+(S.admin&&o.termine&&o.maj?'<div class="adm-info"><b>Le client a rempli le formulaire</b><span>'+h(quandF(o.maj))+' · visible par vous seul</span></div>':'')+
   ONB.map(function(e){return '<div class="sect"><h3>'+h(e.t)+'</h3><div class="bloc infos">'+e.q.map(function(q){var v=R[q[0]];if(q[2]==='depot'){var n=S.fichiers.filter(function(f){return f.categorie===q[3]}).length;v=n?n+' fichier'+(n>1?'s':''):''}
-   return '<div class="info"><span>'+h(q[1])+'</span><span>'+h(Array.isArray(v)?v.join(', '):(v||'—'))+'</span></div>'}).join('')+'</div></div>'}).join('')+
+   return '<div class="info"><span>'+h(q[1])+'</span><span>'+h(Array.isArray(v)?v.join(', '):(v||'—'))+'</span></div>'+(S.admin&&q[2]==='depot'?dernierDepot(q[3]):'')}).join('')+'</div></div>'}).join('')+
   '<button class="btn l" style="margin-top:18px" onclick="S.onbVoir=false;S.onb.etape=0;rOnbF()">'+svg('edit')+'Modifier mes réponses</button>');return}
  var i=Math.min(o.etape,ONB.length-1),e=ONB[i];
  ouvrir('<div class="fh"><div><span class="doux pt">Étape '+(i+1)+' sur '+ONB.length+'</span><h2>'+h(e.t)+'</h2></div><button class="x" onclick="fermer()">×</button></div>'+
@@ -1414,6 +1415,7 @@ function rOnbF(){var o=S.onb,R=o.reponses||{};
  f.querySelectorAll('input[data-d]').forEach(function(inp){inp.onchange=async function(ev){ev.stopPropagation();var fs=[].slice.call(this.files);if(!fs.length)return;toast('Envoi de '+fs.length+' fichier(s)…');
   try{for(var x of fs)await deposer(x,this.dataset.d);toast('Fichiers envoyés')}catch(er){toast(er.message)}garderOnb();rOnbF();chargerVignettes()}});
  chargerVignettes()}
+function dernierDepot(cat){var fs=S.fichiers.filter(function(f){return f.categorie===cat&&f.cree_le});if(!fs.length)return '';var m=fs.reduce(function(a,f){return f.cree_le>a?f.cree_le:a},'');return '<div class="adm-info"><b>Le client a déposé '+fs.length+' fichier'+(fs.length>1?'s':'')+'</b><span>Dernier dépôt : '+h(quandF(m))+' · visible par vous seul</span></div>'}
 function vignette(f){var img=/\.(jpe?g|png|webp|gif|heic)$/i.test(f.nom||f.path);return '<a href="#" onclick="event.preventDefault();voirFichier(\''+h(f.path)+'\')">'+(img?'<img data-i="'+h(f.path)+'" alt="">':h(f.nom||'fichier'))+'</a>'}
 async function chargerVignettes(){document.querySelectorAll('img[data-i]').forEach(async function(im){if(!im.src){var x=await urlFichier(im.dataset.i);if(x)im.src=x}})}
 function garderOnb(){var R=S.onb.reponses=S.onb.reponses||{};document.querySelectorAll('#onbf [data-k]').forEach(function(i){R[i.dataset.k]=i.value.trim()});
